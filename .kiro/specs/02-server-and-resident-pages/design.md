@@ -27,7 +27,7 @@ DATA_DIR: summary-*.json, reports.jsonl, photos/, weather-now.json, lock, schedu
 | `GET/POST /api/reports` | list, create |
 | `GET /api/status` | calculation state |
 | `POST /api/recalculate` | team only |
-| `GET /data/summary/[area]`, `GET /data/photos/[name]`, `GET /data/assets/[name]` | allow-listed files |
+| `GET /data/summary/[area]`, `GET /data/photos/[name]`, `GET /data/files/[name]` (the data files of `assets/data/` that pages read), `GET /data/weather` (the last weather response) | allow-listed files |
 
 URLs of pages: the brief names them `zone`, `report`, `team`, `brigade`, `map3d`, `agents`. `how-it-works` is our name for How it works.
 
