@@ -3,7 +3,7 @@
 // the rain alone (zero reports, zero pumps) and measure in the window 1 March to 30 June.
 import { addDays, epiWeek } from "./calendar";
 import { basinAuc, longestRuns, pressWetRuns } from "./measure";
-import { percentile95, runMosquitoes } from "./mosquito";
+import { percentile95, runMosquitoes, type MosquitoSeason } from "./mosquito";
 import { runSeason } from "./sim-season";
 import { PUDDLE_M } from "./water";
 import type { Basin, Replay2023, SeasonResult, TerrainGrid, Validation2023, Weather } from "./types";
@@ -33,13 +33,16 @@ export interface ReplayInput {
   validation: Validation2023;
   basins: Basin[];
   computedAt: string;
+  /** The water of the replay when an engine already computed it (the 3D page), and the mosquitoes on it. */
+  season?: SeasonResult;
+  mosquito?: MosquitoSeason;
   onDay?: (day: number, days: number) => void;
 }
 
 export function runReplay2023(input: ReplayInput): Replay2023 {
   const { terrain, river, weather2023: weather, validation } = input;
-  const season = runSeason({ terrain, weather, pumps: [], reports: [], smooth: input.smooth, river, onDay: input.onDay });
-  const mosquito = runMosquitoes(season.endDepth, river, weather.meanTemp);
+  const season = input.season ?? runSeason({ terrain, weather, pumps: [], reports: [], smooth: input.smooth, river, onDay: input.onDay });
+  const mosquito = input.mosquito ?? runMosquitoes(season.endDepth, river, weather.meanTemp);
   const dates = season.dates;
 
   const from = dates.findIndex((d) => d >= REPLAY_WINDOW.from);

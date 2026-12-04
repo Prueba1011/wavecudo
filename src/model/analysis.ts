@@ -25,6 +25,8 @@ export const VISIBLE_WEEKS_BACK_DAYS = 54;
 export const VISIBLE_DAYS_BACK = 14;
 /** The analysis window runs from today - 48 days to the last forecast day. */
 export const ANALYSIS_DAYS_BACK = 48;
+/** Weight of each kind of container in a zone's priority and in the count of zones with many mosquitoes. */
+export const CONTAINER_WEIGHT = { bucket: 1, tire: 2, tank: 3, other: 1 } as const;
 
 const round2 = (v: number): number => Math.round(v * 100) / 100;
 const round1 = (v: number): number => Math.round(v * 10) / 10;
@@ -168,7 +170,6 @@ export function analyzeZones(input: ZoneAnalysisInput): ZoneAnalysis {
   }
   const recentFrom = addDays(today, -3);
   const containersFrom = addDays(today, -6);
-  const CONTAINER_WEIGHT = { bucket: 1, tire: 2, tank: 3, other: 1 } as const;
 
   // ---- places inside each zone, for the reference place
   const placesByZone = new Map<string, Place[]>();

@@ -5,7 +5,7 @@ import { analyzeZones, ANALYSIS_DAYS_BACK, visibleWeeks, VISIBLE_DAYS_BACK } fro
 import { prepareReports } from "./corrections";
 import { compressLayer, encodeLayer, mosquitoChar, waterChar } from "./layers";
 import { basinAuc, countHits, longestRuns, pressWetNow } from "./measure";
-import { caseDelayDays, percentile95, runMosquitoes } from "./mosquito";
+import { caseDelayDays, percentile95, runMosquitoes, type MosquitoSeason } from "./mosquito";
 import { analyzeReports, MAX_REPORTS } from "./reports-analysis";
 import { runSeason } from "./sim-season";
 import { cellOf, findRiver, smoothTerrain } from "./terrain";
@@ -17,6 +17,7 @@ import type {
   Place,
   Pump,
   Replay2023,
+  SeasonResult,
   Report,
   Summary,
   TerrainGrid,
@@ -43,6 +44,8 @@ export interface BlockInputs {
   replay2023: Replay2023 | null;
   /** Who started the calculation, for the summary. */
   by: string;
+  /** Water already computed (by an engine in the 3D page): the model-alone run and the run corrected by the reports. */
+  water?: { alone: SeasonResult; corrected: SeasonResult };
   /** Progress, 0 to 1, for the status of a long run. */
   onProgress?: (fraction: number, label: string) => void;
 }
@@ -97,7 +100,20 @@ function findStorm(weather: Weather, todayIndex: number, validation: ValidationN
   return { from, to, mm: round1(bestSum), pressMm };
 }
 
+/** The summary and the intermediate results the 3D page also needs. */
+export interface BlockComputation {
+  summary: Summary;
+  alone: SeasonResult;
+  corrected: SeasonResult;
+  mosquito: MosquitoSeason;
+  p95: number;
+  todayIndex: number;
+  river: Uint8Array;
+}
 export function runBlock(inputs: BlockInputs): Summary {
+  return computeBlock(inputs).summary;
+}
+export function computeBlock(inputs: BlockInputs): BlockComputation {
   const started = Date.now();
   const { terrain, weather } = inputs;
   const progress = inputs.onProgress ?? (() => {});
@@ -118,7 +134,9 @@ export function runBlock(inputs: BlockInputs): Summary {
   // ---- water: the model alone (pumps, no reports), then corrected by the reports
   const applicable = prepareReports(inputs.reports, terrain, dates);
   progress(0.02, "model alone");
-  const alone = runSeason({
+  const alone =
+    inputs.water?.alone ??
+    runSeason({
     terrain,
     weather,
     pumps: inputs.pumps,
@@ -128,7 +146,8 @@ export function runBlock(inputs: BlockInputs): Summary {
     onDay: (d, n) => progress(0.02 + 0.3 * ((d + 1) / n), "model alone"),
   });
   const corrected =
-    applicable.length > 0
+    inputs.water?.corrected ??
+    (applicable.length > 0
       ? runSeason({
           terrain,
           weather,
@@ -138,7 +157,7 @@ export function runBlock(inputs: BlockInputs): Summary {
           river,
           onDay: (d, n) => progress(0.32 + 0.3 * ((d + 1) / n), "corrected by reports"),
         })
-      : alone;
+      : alone);
 
   // ---- mosquitoes
   progress(0.65, "mosquitoes");
@@ -238,7 +257,7 @@ export function runBlock(inputs: BlockInputs): Summary {
   progress(1, "done");
 
   const ew = epiWeek(today);
-  return {
+  const summary: Summary = {
     version: SUMMARY_VERSION,
     generatedAt: new Date().toISOString(),
     today,
@@ -307,4 +326,5 @@ export function runBlock(inputs: BlockInputs): Summary {
       weather: weather.origin,
     },
   };
+  return { summary, alone, corrected, mosquito, p95, todayIndex, river };
 }
