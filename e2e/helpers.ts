@@ -1,6 +1,7 @@
 // Shared by the browser scenarios: stubs for what the browser would fetch from outside, the console watcher, and a few facts read from the summary.
 import { expect, type APIRequestContext, type Page } from "@playwright/test";
 import type { Summary, ZoneSummary } from "../src/model/types";
+import { stubRadar } from "./radar-stub";
 
 // A one-pixel gray tile (the map stretches it), so the maps do not need the network.
 const TILE = Buffer.from(
@@ -12,7 +13,8 @@ const TILE = Buffer.from(
 export const PLAZA = { lat: -5.19712, lon: -80.62662 };
 export const FAR_AWAY = { lat: -5.12, lon: -80.55 };
 
-export async function stubOutside(page: Page): Promise<void> {
+export async function stubOutside(page: Page, options: { radar?: boolean } = {}): Promise<void> {
+  if (options.radar !== false) await stubRadar(page);
   await page.route(/tile\.openstreetmap\.org/, (route) => route.fulfill({ status: 200, contentType: "image/png", body: TILE }));
   await page.route(/arcgisonline\.com/, (route) => route.fulfill({ status: 200, contentType: "image/png", headers: { "access-control-allow-origin": "*" }, body: TILE }));
   await page.route(/nominatim\.openstreetmap\.org\/search/, (route) =>

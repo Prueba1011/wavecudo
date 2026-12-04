@@ -11,7 +11,7 @@ test.beforeEach(async ({ page }) => {
 
 /** The test browser runs on the server machine, which the server treats as the team. Calls to the API get a foreign address, as they would behind a proxy. */
 async function asVisitorOutsideTheMachine(page: Page): Promise<void> {
-  await page.route("**/api/**", (route) => route.continue({ headers: { ...route.request().headers(), "x-forwarded-for": "198.51.100.7" } }));
+  await page.route((url) => url.hostname === "127.0.0.1" && url.pathname.startsWith("/api/"), (route) => route.continue({ headers: { ...route.request().headers(), "x-forwarded-for": "198.51.100.7" } }));
 }
 
 async function signIn(page: Page): Promise<void> {
@@ -132,7 +132,7 @@ test("what the server found: the news search is not connected yet, and the updat
   await expect(updates.getByTestId("update-minsa")).toContainText("entered by hand each week");
   await expect(updates.getByTestId("update-pumps")).toContainText("assumed flow");
   await expect(updates.getByTestId("update-pumps")).toContainText("measured flow");
-  await expect(updates.getByTestId("update-radar")).toContainText("Not connected yet");
+  await expect(updates.getByTestId("update-radar")).toContainText("Sentinel-1");
   await expect(updates.getByTestId("update-cerca")).toContainText("Not connected yet");
   // "Recalculate now" is for the team only
   await expect(page.getByTestId("recalculate")).toHaveCount(0);
@@ -140,4 +140,11 @@ test("what the server found: the news search is not connected yet, and the updat
   await signIn(page);
   await page.getByTestId("tab-found").click();
   await expect(page.getByTestId("recalculate")).toBeVisible();
+});
+
+test("the Updates row of the radar shows the latest pass and its flood hectares", async ({ page }) => {
+  await openPage(page, "/team", "en");
+  await page.getByTestId("tab-found").click();
+  await expect(page.getByTestId("radar-row")).toContainText("Latest pass: Nov 30", { timeout: 30_000 });
+  await expect(page.getByTestId("radar-row")).toContainText(/\d+(\.\d)? ha of flood observed/);
 });

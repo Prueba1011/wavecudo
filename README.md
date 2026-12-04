@@ -7,7 +7,16 @@ The full specification is `BRIEF.md`. The build is split into six specs in `.kir
 ## Status
 
 - Spec 1 (model and calculation): the shared model in `src/model/`, the `calc` command and the behavior tests.
-- Spec 2 (server and resident pages): the Next.js server, the reports API, the scheduler, and the pages Home, My zone, Report and How it works. The pages for the health team, the 3D map and the AI agents show "not available yet" until their specs.
+- Spec 2 (server and resident pages): the Next.js server, the reports API, the scheduler, and the pages Home, My zone, Report and How it works. 
+
+- Spec 3 (health team and brigade): the Health team page (five figures, ranked priorities, route builder, "did we get it right?", what the server found) and the Brigade page.
+- Spec 4 (3D map): /map3d, with the water computed in the browser on the GPU (WebGPU) or on the CPU, the mosquito chain on top, a timeline, layers and the satellite radar.
+
+## The 3D map
+- /map3d runs the water for the whole weather record in your browser: 92 past days and 16 forecast days (Now), or 15 January to 30 June 2023 (the check against the 2023 floods). It uses WebGPU when the browser has it and a Web Worker on the CPU otherwise. The side panel says which one ran and for how long.
+- ?engine=cpu forces the CPU engine. ?day=YYYY-MM-DD opens that day. ?test runs both engines and compares them: the largest end-of-day depth difference (the limit is 2 mm), the zones whose level differs, the hit counts of each engine and the worst daily balance error (the limit is 0.1 %).
+- The GPU browser scenario (e2e/map3d-gpu.spec.ts) runs only with E2E_GPU=1, in a browser with a real GPU. The software WebGPU of the test browser needs about 25 minutes for it.
+- The satellite radar layer reads the Copernicus Global Flood Monitoring catalog (https://stac.eodc.eu/api/v1) from the browser, with geotiff.js. The flood files are Zstandard-compressed GeoTIFFs in the EQUI7 azimuthal equidistant projection, so the page uses zstd and proj4 to read them. When the catalog or a file cannot be read, the layer says so and the rest of the page works.
 
 ## Requirements
 

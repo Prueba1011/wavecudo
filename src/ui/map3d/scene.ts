@@ -257,7 +257,7 @@ export class MapScene {
   // ---------------------------------------------------------------- the day
   /** Shows a day: the end-of-day depth, and the mosquito value of each cell (0 to 1 and more). */
   setDay(depth: Float32Array, mosquito: Float32Array, secondWave: boolean): void {
-    const dData = this.depthTexture.image.data as Float32Array;
+    const dData = this.depthTexture.image.data as unknown as Float32Array;
     let water = 0;
     for (let q = 0; q < this.cells; q++) {
       const v = this.river[q] === 1 ? 0 : depth[q];
@@ -265,7 +265,7 @@ export class MapScene {
       if (v >= PUDDLE_M) water++;
     }
     this.depthTexture.needsUpdate = true;
-    const mData = this.mosquitoTexture.image.data as Float32Array;
+    const mData = this.mosquitoTexture.image.data as unknown as Float32Array;
     const candidates: number[] = [];
     let hatch = 0;
     for (let q = 0; q < this.cells; q++) {
@@ -514,7 +514,7 @@ export class MapScene {
       this.radarMesh = null;
     }
     if (!extent) return;
-    const texture = new THREE.DataTexture(extent.data, extent.width, extent.height, THREE.RedFormat, THREE.UnsignedByteType);
+    const texture = new THREE.DataTexture(extent.data as unknown as BufferSource, extent.width, extent.height, THREE.RedFormat, THREE.UnsignedByteType);
     texture.needsUpdate = true;
     texture.magFilter = THREE.NearestFilter;
     texture.minFilter = THREE.NearestFilter;

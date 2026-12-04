@@ -610,6 +610,15 @@ const es = {
   "map3d.test.hits": "Aciertos solo y con reportes previos, de {n}: {aa} y {ab} contra {ba} y {bb}",
   "map3d.test.balance": "Peor balance: {a} % contra {b} % (el límite es 0,1 %)",
   "map3d.test.times": "Tiempos: {ea} {a} s, {eb} {b} s",
+
+  "map3d.side.radar": "Radar satelital (pasadas)",
+  "map3d.radar.idle": "Se lee cuando se abre este panel o se activa la capa.",
+  "map3d.radar.latest": "Última pasada: {date}. Inundación observada en el bloque: {ha} ha.",
+  "map3d.radar.source": "Fuente: Copernicus Global Flood Monitoring (Sentinel-1). Es una observación, no el modelo.",
+  "map3d.radar.fail.catalog": "No se pudo consultar el catálogo del radar desde este navegador. El resto de la página funciona.",
+  "map3d.radar.fail.none": "El catálogo no tiene pasadas recientes sobre este bloque.",
+  "map3d.radar.fail.read": "Se encontró una pasada pero no se pudo leer su imagen. El resto de la página funciona.",
+  "team.upd.radar.pass": "Última pasada: {date} · {ha} ha de inundación observada · fuente: Copernicus GFM (Sentinel-1)",
 } as const;
 
 export type Key = keyof typeof es;
@@ -1218,6 +1227,15 @@ const en: Record<Key, string> = {
   "map3d.test.hits": "Hits alone and with earlier reports, of {n}: {aa} and {ab} against {ba} and {bb}",
   "map3d.test.balance": "Worst balance: {a} % against {b} % (the limit is 0.1 %)",
   "map3d.test.times": "Run times: {ea} {a} s, {eb} {b} s",
+
+  "map3d.side.radar": "Satellite radar (passes)",
+  "map3d.radar.idle": "Read when this panel is opened or the layer is turned on.",
+  "map3d.radar.latest": "Latest pass: {date}. Flood observed in the block: {ha} ha.",
+  "map3d.radar.source": "Source: Copernicus Global Flood Monitoring (Sentinel-1). It is an observation, not the model.",
+  "map3d.radar.fail.catalog": "The radar catalog could not be reached from this browser. The rest of the page works.",
+  "map3d.radar.fail.none": "The catalog has no recent passes over this block.",
+  "map3d.radar.fail.read": "A pass was found but its image could not be read. The rest of the page works.",
+  "team.upd.radar.pass": "Latest pass: {date} · {ha} ha of flood observed · source: Copernicus GFM (Sentinel-1)",
 };
 
 export const dictionary = { es, en } as const;

@@ -2,8 +2,11 @@
 // simulates again when a report arrives. The GPU scenario is in map3d-gpu.spec.ts.
 import { expect, test, type Page } from "@playwright/test";
 import { loadSummary, openPage, stubOutside, watchErrors } from "./helpers";
+import { stubRadarDown } from "./radar-stub";
 
 test.beforeEach(async ({ page }, info) => {
+  // each scenario runs two water simulations on the CPU (about 40 s), so on the phone size only the load and the Spanish page run; the rest run on the desktop size
+  test.skip(info.project.name === "phone" && !/computes the water|Spanish/.test(info.title), "covered at the desktop size");
   info.setTimeout(240_000); // two water runs of 108 days on the CPU, and 167 days for 2023
   await stubOutside(page);
 });
@@ -163,4 +166,28 @@ test("the layers panel turns layers on and off, and the legend uses the colors o
   const colors = await page.getByTestId("legend-row").evaluateAll((rows) => rows.map((r) => r.getAttribute("data-color")));
   // water, mosquito, pumps, press and markets, and the dengue border, as the night palette fixes them
   expect(colors).toEqual(expect.arrayContaining(["#36d1ff", "#ff3d8d", "#50e68c", "#ffb347", "#c2362b"]));
+});
+test("the radar layer and the team row show the stubbed pass; with the catalog down they say why", async ({ page, request }) => {
+  const summary = await loadSummary(request);
+  await openMap(page);
+  const panel = page.getByTestId("side-radar");
+  await expect(panel).toHaveAttribute("data-state", "idle");
+  await panel.locator("summary").click();
+  await expect(page.getByTestId("radar-latest")).toContainText("Nov 30");
+  await expect(page.getByTestId("radar-latest")).toContainText(/\d+(\.\d)? ha/);
+  await expect(page.getByTestId("radar-passes")).toContainText("Nov 30");
+  await page.getByTestId("layer-radar").check();
+  await expect(page.getByTestId("map3d-page")).toHaveAttribute("data-layers", /radar/);
+  expect(summary.today).toBeTruthy();
+});
+
+test("with the radar catalog down the panel says why and the page keeps working", async ({ page }) => {
+  await stubRadarDown(page);
+  const errors = watchErrors(page);
+  await openMap(page);
+  await page.getByTestId("side-radar").locator("summary").click();
+  await expect(page.getByTestId("radar-error")).toContainText("could not be reached");
+  await expect(page.getByTestId("fig-water")).toBeVisible();
+  // the 503 of the stub is the only thing the console may report
+  expect(errors.filter((e) => !/503/.test(e))).toEqual([]);
 });

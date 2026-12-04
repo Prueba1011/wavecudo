@@ -1,10 +1,12 @@
 "use client";
 // "What the server found": the news waiting for review, and the other sources for the calculation.
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Summary } from "@/model/types";
 import { useServerStatus } from "../data/use-summary";
 import { useT } from "../i18n/provider";
-import { dateTime, shortDate } from "../lib/format";
+import { dateTime, formatNumber, shortDate } from "../lib/format";
+import type { Key } from "../i18n/dictionary";
+import { useRadar } from "../lib/use-radar";
 import { teamFetch, type TeamAccess } from "../lib/team-fetch";
 import { NewsPanel } from "./NewsPanel";
 
@@ -23,6 +25,9 @@ export function FoundPanel({ summary, access, onNews }: { summary: Summary; acce
 function Updates({ summary, access }: { summary: Summary; access: TeamAccess }) {
   const { t, lang } = useT();
   const status = useServerStatus();
+  const box = useMemo(() => ({ north: summary.area.north, south: summary.area.south, west: summary.area.west, east: summary.area.east, columns: summary.grid.columns, rows: summary.grid.rows, cellMeters: summary.grid.cellMeters }), [summary]);
+  const radar = useRadar(box);
+  useEffect(() => radar.load(), [radar]);
   const [asked, setAsked] = useState<"idle" | "started" | "busy" | "denied">("idle");
   const [failure, setFailure] = useState<string | null>(null);
 
@@ -101,7 +106,13 @@ function Updates({ summary, access }: { summary: Summary; access: TeamAccess }) 
       </li>
       <li data-testid="update-radar">
         <strong>{t("team.upd.radar")}</strong>
-        <p className="small muted">{t("team.upd.notyet")}</p>
+        <p className="small muted" data-testid="radar-row" data-detail={radar.state.phase === "error" ? radar.state.detail : undefined}>
+          {radar.state.phase === "ready"
+            ? t("team.upd.radar.pass", { date: shortDate(radar.state.extent.pass.date, lang), ha: formatNumber(radar.state.extent.hectares, lang, 1) })
+            : radar.state.phase === "error"
+              ? t(`map3d.radar.fail.${radar.state.reason}` as Key)
+              : t("common.loading")}
+        </p>
       </li>
       <li data-testid="update-cerca">
         <strong>{t("team.upd.cerca")}</strong>

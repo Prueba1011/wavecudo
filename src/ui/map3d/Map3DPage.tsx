@@ -14,7 +14,9 @@ import { Timeline } from "./Timeline";
 import { DEFAULT_LAYERS, type LayerId, type LayerState } from "./types";
 import { useSimulation } from "./use-simulation";
 import { RadarPanel } from "./RadarPanel";
+import { useRadar } from "../lib/use-radar";
 
+const EMPTY_BOX = { north: 0, south: 0, west: 0, east: 0, columns: 1, rows: 1, cellMeters: [1, 1] as [number, number] };
 const SceneView = dynamic(() => import("./SceneView"), { ssr: false });
 
 export function Map3DPage({ search }: { search: Record<string, string> }) {
@@ -32,6 +34,7 @@ export function Map3DPage({ search }: { search: Record<string, string> }) {
   const [flash, setFlash] = useState(false);
   const [sceneFailed, setSceneFailed] = useState<string | null>(null);
   const lastGeneration = useRef(0);
+  const radar = useRadar(inputs?.terrain ?? EMPTY_BOX);
 
   useEffect(() => {
     const query = window.matchMedia("(max-width: 820px)");
@@ -153,6 +156,7 @@ export function Map3DPage({ search }: { search: Record<string, string> }) {
                   layers={layers}
                   p95={p95}
                   showPins={mode === "now"}
+                  radar={layers.radar && radar.state.phase === "ready" ? { width: radar.state.extent.width, height: radar.state.extent.height, data: radar.state.extent.data } : null}
                   resetView={reset}
                   onFail={setSceneFailed}
                 />
@@ -181,7 +185,7 @@ export function Map3DPage({ search }: { search: Record<string, string> }) {
             test={test}
             flash={flash}
             generation={sim.generation}
-            radar={<RadarPanel inputs={inputs} layerOn={layers.radar} />}
+            radar={<RadarPanel state={radar.state} load={radar.load} layerOn={layers.radar} />}
           />
         </div>
       ) : null}
