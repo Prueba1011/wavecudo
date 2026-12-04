@@ -1,8 +1,10 @@
 // npm run calc            one calculation of the main block now
 // npm run calc -- --2023  redo the 2023 replay first
-// npm run calc -- --area <id>  another block (spec 6)
+// npm run calc -- --area <id>  another block that was requested (POST /api/areas); it is registered here when missing
 import { calculate } from "../src/server/calculate";
 import { dataDir } from "../src/server/env";
+import { findArea, requestArea } from "../src/server/areas/registry";
+import { blockBounds, blockOffsets } from "../src/model/blocks";
 
 function parseArgs(argv: string[]): { area?: string; redo2023: boolean } {
   let area: string | undefined;
@@ -17,6 +19,14 @@ function parseArgs(argv: string[]): { area?: string; redo2023: boolean } {
 
 async function main(): Promise<void> {
   const args = parseArgs(process.argv.slice(2));
+  if (args.area && args.area !== "b0_0" && !findArea(args.area)) {
+    // a block named by hand: register it as if it had been requested at its center
+    const offsets = blockOffsets(args.area);
+    if (!offsets) throw new Error(`Bloque no válido: ${args.area} (ejemplo: b1_0).`);
+    const b = blockBounds(offsets.east, offsets.south);
+    const outcome = requestArea((b.north + b.south) / 2, (b.west + b.east) / 2);
+    if (!outcome.ok) throw new Error(outcome.message);
+  }
   const started = Date.now();
   const { summary, replayWasRun, weatherNote } = await calculate({ areaId: args.area, redo2023: args.redo2023, by: "calc" });
   const seconds = ((Date.now() - started) / 1000).toFixed(1);

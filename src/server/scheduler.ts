@@ -8,6 +8,8 @@ import { dataPath, readJson, writeJson } from "./data-dir";
 import { today } from "./env";
 import { MAIN_AREA, readSummary } from "./summary-store";
 import { ensureMosaic } from "./terrain-source";
+import { nextToModel, updateArea } from "./areas/registry";
+import { modelRequestedAreas } from "./env";
 
 export const CHECK_EVERY_MS = 15_000;
 export const REPORT_WAIT_MS = 120_000;
@@ -99,7 +101,26 @@ export async function startRun(by: string): Promise<boolean> {
 export async function check(now = Date.now()): Promise<void> {
   if (currentRun()) return;
   const due = pending(now);
-  if (due && due.runAt <= now) await startRun("scheduler");
+  if (due && due.runAt <= now) {
+    await startRun("scheduler");
+    return;
+  }
+  // the main block is fresh: model the next requested block, or refresh a modeled one once a day
+  if (!due && modelRequestedAreas()) await modelNextArea(now);
+}
+
+/** Models one other block in the worker, one calculation at a time across all blocks (same lock). */
+export async function modelNextArea(now = Date.now()): Promise<string | null> {
+  if (currentRun()) return null;
+  const area = nextToModel((id) => readSummary(id)?.today ?? null, today(now));
+  if (!area) return null;
+  void runCalculation("scheduler", area.id).then((outcome) => {
+    if (!outcome.ok && outcome.error !== "busy") {
+      updateArea(area.id, { status: "failed", error: (outcome.error ?? "").slice(0, 300) });
+      console.error(`[wavecudo] calculation of ${area.id} failed: ${outcome.error}`);
+    }
+  });
+  return area.id;
 }
 
 export function lastFailure(): State["lastFailure"] {

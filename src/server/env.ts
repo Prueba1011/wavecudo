@@ -34,3 +34,8 @@ export function nominatimUrl(): string | null {
   if (set) return set.replace(/\/+$/, "");
   return offline() ? null : "https://nominatim.openstreetmap.org";
 }
+
+/** "true" lets the server model the blocks people request, after the main block, and refresh them once a day. */
+export function modelRequestedAreas(): boolean {
+  return process.env.MODEL_REQUESTED_AREAS?.trim().toLowerCase() === "true";
+}

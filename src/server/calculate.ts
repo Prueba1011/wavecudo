@@ -11,6 +11,9 @@ import {
   loadWeather2023,
 } from "./assets";
 import { readReports } from "./reports-store";
+import { cropTerrain, readTerrainFile, terrainReady } from "./areas/terrain-crop";
+import { findArea, MAIN_NAME, updateArea } from "./areas/registry";
+import { terrainFromRaw } from "./assets";
 import { MAIN_AREA, readReplay, writeReplay, writeSummary } from "./summary-store";
 import { loadWeather } from "./weather";
 import { runBlock } from "../model/run";
@@ -52,9 +55,7 @@ export function computeReplay(onDay?: (day: number, days: number) => void): Repl
 
 export async function calculate(options: CalculateOptions): Promise<CalculateResult> {
   const areaId = options.areaId ?? MAIN_AREA;
-  if (areaId !== MAIN_AREA) {
-    throw new Error(`Por ahora solo se calcula el bloque principal (${MAIN_AREA}). Los demás bloques llegan en el paso 6.`);
-  }
+  if (areaId !== MAIN_AREA) return calculateBlock(areaId, options);
   const progress = options.onProgress ?? (() => {});
 
   let replay = options.redo2023 ? null : readReplay();
@@ -68,7 +69,7 @@ export async function calculate(options: CalculateOptions): Promise<CalculateRes
   const loaded = await loadWeather({ today: lima() });
   const summary = runBlock({
     areaId,
-    areaName: { es: "Centro de Piura", en: "Downtown Piura" },
+    areaName: MAIN_NAME,
     isMainBlock: true,
     terrain: loadMainTerrain(),
     weather: loaded.weather,
@@ -85,4 +86,43 @@ export async function calculate(options: CalculateOptions): Promise<CalculateRes
   });
   writeSummary(areaId, summary);
   return { summary, replayWasRun, weatherNote: loaded.note };
+}
+
+/**
+ * Another block of the city: its cropped terrain, the same weather, and the places, pumps, reports and basins that fall inside it
+ * (the model leaves out what is outside the grid). The 2023 replay and the validation files cover the main block only, so the summary
+ * marks the block as not the main one. The status in the registry follows the outcome; a failure keeps the previous summary.
+ */
+async function calculateBlock(areaId: string, options: CalculateOptions): Promise<CalculateResult> {
+  const area = findArea(areaId);
+  if (!area) throw new Error(`El bloque ${areaId} no está registrado. Pídalo primero con POST /api/areas.`);
+  try {
+    if (!terrainReady(areaId)) await cropTerrain(areaId);
+    const raw = readTerrainFile(areaId);
+    if (!raw) throw new Error(`Falta el relieve del bloque ${areaId}.`);
+    const loaded = await loadWeather({ today: lima() });
+    const summary = runBlock({
+      areaId,
+      areaName: area.name,
+      isMainBlock: false,
+      terrain: terrainFromRaw(raw, `FABDEM V1-2 (terrain-${areaId}.json)`),
+      weather: loaded.weather,
+      today: lima(),
+      pumps: loadPumps(),
+      places: loadPlaces(),
+      basins: loadBasins(),
+      districts: loadDistricts(),
+      reports: readReports(),
+      validationNow: loadValidationNow(),
+      replay2023: null,
+      by: options.by,
+      onProgress: options.onProgress,
+    });
+    writeSummary(areaId, summary);
+    updateArea(areaId, { status: "modeled", modeledAt: new Date().toISOString(), error: null });
+    return { summary, replayWasRun: false, weatherNote: loaded.note };
+  } catch (error) {
+    updateArea(areaId, { status: "failed", error: (error as Error).message.slice(0, 300) });
+    throw error;
+  }
 }
