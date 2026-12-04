@@ -11,7 +11,7 @@ WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-# builds the calculation worker (dist/calc-worker.mjs) and the standalone server (.next/standalone)
+# builds the calculation worker (dist/calc-worker.mjs), the MCP stdio entry (dist/mcp/stdio.js) and the standalone server (.next/standalone)
 RUN npm run build
 
 FROM node:22-bookworm-slim AS run

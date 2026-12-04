@@ -24,3 +24,13 @@ export function offline(): boolean {
   const v = process.env.WAVECUDO_OFFLINE?.trim();
   return v === "1" || v?.toLowerCase() === "true";
 }
+
+/**
+ * Base address of the Nominatim service for place lookups on the server. Tests point NOMINATIM_URL to a local stub.
+ * Offline without a stub there is no lookup (null).
+ */
+export function nominatimUrl(): string | null {
+  const set = process.env.NOMINATIM_URL?.trim();
+  if (set) return set.replace(/\/+$/, "");
+  return offline() ? null : "https://nominatim.openstreetmap.org";
+}

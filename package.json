@@ -10,15 +10,18 @@
   },
   "scripts": {
     "dev": "npm run build:worker && cross-env NODE_OPTIONS=--use-system-ca next dev",
-    "build": "npm run build:worker && cross-env NODE_OPTIONS=--use-system-ca next build",
+    "build": "npm run build:worker && npm run build:mcp && cross-env NODE_OPTIONS=--use-system-ca next build",
     "start": "cross-env NODE_OPTIONS=--use-system-ca next start",
     "build:worker": "esbuild src/server/calc-worker.ts --bundle --platform=node --format=esm --outfile=dist/calc-worker.mjs --log-level=warning",
+    "build:mcp": "esbuild src/mcp/stdio.ts --bundle --platform=node --format=esm --outfile=dist/mcp/stdio.js --log-level=warning",
+    "mcp": "cross-env NODE_OPTIONS=--use-system-ca tsx src/mcp/stdio.ts",
     "calc": "cross-env NODE_OPTIONS=--use-system-ca tsx scripts/calc.ts",
     "test": "cross-env NODE_OPTIONS=--use-system-ca vitest run",
     "test:e2e": "cross-env NODE_OPTIONS=--use-system-ca playwright test",
     "e2e:dev-server": "cross-env NODE_OPTIONS=--use-system-ca tsx e2e/start-dev-server.ts"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
     "@tabler/icons-webfont": "3.19.0",
     "fzstd": "0.1.1",
     "geotiff": "2.1.3",
