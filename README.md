@@ -12,11 +12,29 @@ Early-warning web app for dengue in Piura, Peru. Heavy rain floods the streets (
 
 Every page reads one daily summary that the server computes on its own: on each new Lima day, every 6 hours, and 2 minutes after the last new report. The chain is the same on the server and in the browser: rain, water on the terrain, mosquitoes, zones.
 
-## A Frankenstein of nine parts
+## A Frankenstein of methods
 
-![Nine parts from worlds that never meet: flood physics, mosquito biology, live weather, a WebGPU shader, satellite radar, news read by AI, phone reports, places at risk and an MCP server](docs/images/frankenstein.png)
+![Twelve methods from worlds that never meet: a virtual-pipes flood solver, a mass balance, terrain analysis, thermal performance curves, mosquito cohorts, relative R0 and incubation, risk percentiles, report insertion, forecast verification, a WebGPU compute shader, radar reprojection, and news extraction with MCP](docs/images/frankenstein.png)
 
-None of these parts warns a city by itself. Flood physics knows where water pools but not what lives in it. The mosquito curves know how fast eggs hatch but not where the water is. The satellite misses the water between houses, the news is late and vague, and residents see only their own street. Stitched together, they give each zone a dated warning weeks before the cases.
+None of these methods warns a city by itself. A flood solver knows where water pools but not what lives in it. Thermal biology knows how fast eggs hatch but not where the water is. Epidemiology knows when cases follow, but only once someone counts the mosquitoes. The radar misses the water between houses, and the news is late and vague. Stitched together, they give each zone a dated warning weeks before the cases.
+
+| World | Method or technology | In Wavecudo |
+|---|---|---|
+| Hydrology | Virtual-pipes relaxation: 4-neighbor flows, 384 substeps a day, mirrored edges; infiltration, FAO-56 reference evapotranspiration, pump and river sinks | `src/model/water.ts` |
+| Numerical analysis | Cumulative mass balance in Float64, Float32 state with flows from terrain and water differences | `src/model/water.ts` |
+| Terrain analysis | 3 × 3 smoothing, 4-neighbor flood fill for the river, pixel-exact tiling of the terrain tile | `src/model/terrain.ts`, `src/server/areas/` |
+| Thermal biology | Brière and quadratic thermal performance curves for 8 *Aedes aegypti* traits (Mordecai et al. 2017) | `src/model/mosquito.ts` |
+| Population dynamics | Daily cohorts per cell with development rate, survival and smoothstep emergence | `src/model/mosquito.ts` |
+| Epidemiology | Relative R0, extrinsic incubation 1/PDR, human incubation of 5.9 days (Chan and Johansson 2012), epidemiological weeks | `src/model/mosquito.ts`, `src/model/calendar.ts` |
+| Risk statistics | 95th-percentile risk normalization, 98th-percentile zone depth, exposure buffers, a log-scaled priority score | `src/model/analysis.ts`, `src/model/zones.ts`, `src/model/exposure.ts` |
+| Citizen science | Direct insertion of reports with 80, 60, 40 and 20 % persistence, confirmation within 200 m and one day | `src/model/corrections.ts` |
+| Forecast verification | Hits, false alarms and misses, ROC AUC against 3,000 Park–Miller random cells, the 2023 hindcast | `src/model/measure.ts`, `src/model/replay2023.ts` |
+| GPU computing | WebGPU and a WGSL compute shader with the CPU's operation order, a Web Worker fallback, three.js | `src/gpu/`, `src/ui/map3d/` |
+| Remote sensing | Sentinel-1 SAR flood maps from Zstandard GeoTIFFs, reprojected from EQUI7 with proj4 | the radar layer of `/map3d` |
+| Language AI | LLM JSON extraction from news, geocoding with abbreviation expansion, a quote-literalness rule, warning marks | `src/server/news/` |
+| AI protocols | MCP over JSON-RPC 2.0, on stdio and Streamable HTTP | `src/mcp/` |
+| Web platform | Offline report queue, camera and GPS, BroadcastChannel between pages, calculation in a worker thread | the Report page, `src/server/` |
+| Information design | Risograph print: two inks, halftone dots, slight misregistration, multiply blending | `src/ui/` |
 
 ## For residents
 
