@@ -5,7 +5,7 @@ export interface ReportPayload {
   lat: number;
   lon: number;
   date: string;
-  origin: "gps" | "map" | "noticia";
+  origin: "gps" | "map" | "brigada" | "noticia";
   depth_cm?: number;
   approx_depth?: boolean;
   containers?: string[];
@@ -13,6 +13,8 @@ export interface ReportPayload {
   source_url?: string;
   note?: string;
   precision?: number;
+  brigade_code?: string;
+  approx_location?: boolean;
 }
 
 const QUEUE_KEY = "wavecudo.queue";
