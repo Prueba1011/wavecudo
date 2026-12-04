@@ -127,7 +127,7 @@ With `FIRECRAWL_API_KEY` set, the server searches the news once per Lima day at 
 
 ![Kiro was the lab where the parts came to life: 9 steering files, 6 specs, 28 correctness properties, a bugfix spec, 8 hooks, 3 custom agents and 3 MCP servers](docs/images/built-with-kiro.png)
 
-Wavecudo was built in the Kiro IDE from one written specification, [`BRIEF.md`](BRIEF.md). Everything Kiro worked from is in [`.kiro/`](.kiro/), and all of it is switched on.
+Wavecudo was built in the Kiro IDE. Everything Kiro worked from is in [`.kiro/`](.kiro/), and all of it is switched on.
 
 ### Steering: the rules of the lab
 
@@ -135,7 +135,7 @@ Wavecudo was built in the Kiro IDE from one written specification, [`BRIEF.md`](
 
 | File | Loads | What it settles |
 |---|---|---|
-| [`product.md`](.kiro/steering/product.md) | always | What Wavecudo is, who uses it, the two languages, and that the brief wins over any spec |
+| [`product.md`](.kiro/steering/product.md) | always | What Wavecudo is, who uses it, and the two languages |
 | [`tech.md`](.kiro/steering/tech.md) | always | Next.js, TypeScript and Node 22, pinned library versions, storage, the server and the deploy |
 | [`structure.md`](.kiro/steering/structure.md) | always | Folders and names that the hooks and the agents rely on |
 | [`workflow.md`](.kiro/steering/workflow.md) | always | One spec at a time, one task at a time, bugs through a bugfix spec, properties as fast-check tests, and when to call each review agent |
@@ -145,11 +145,11 @@ Wavecudo was built in the Kiro IDE from one written specification, [`BRIEF.md`](
 | [`testing.md`](.kiro/steering/testing.md) | `tests/**`, `e2e/**` | Behavior tests through public interfaces, a pinned clock, no live network |
 | [`ui-design.md`](.kiro/steering/ui-design.md) | `src/app/**`, `src/ui/**` | The atlas, risograph and night looks, phone first, thumb-reach buttons |
 
-The brief is the source of truth. When it is silent or unclear, Kiro stops and asks instead of inventing a number, and any default it had to take is kept in the spec's open questions for review.
+When something is unclear, Kiro stops and asks instead of inventing a number, and any default it had to take is kept in the spec's open questions for review.
 
-### Specs: from the brief to tested code
+### Specs: from requirements to tested code
 
-Six feature specs, built in order, each with `requirements.md` (EARS criteria), `design.md` and `tasks.md`. Each spec names the brief sections it implements, keeps its open questions, and ends with a hand-over: run the tests, commit, report what works and wait for review.
+Six feature specs, built in order, each with `requirements.md` (EARS criteria), `design.md` and `tasks.md`. Each spec keeps its open questions and ends with a hand-over: run the tests, commit, report what works and wait for review.
 
 | Spec | Requirements | Criteria | Properties | Tasks done |
 |---|---|---|---|---|
@@ -184,7 +184,7 @@ Tasks cite the clauses they cover (`_Requirements: 3.1 to 3.6_`), and each numbe
 | Data guard | before writes and shell commands | Keeps the sourced data in `assets/` read-only |
 | Credit guard | before shell commands | Blocks live calls to the paid news search; the one live test needs a person's OK |
 | Behavior tests | a file in `src/` is saved | Runs `npm test`, skips when nothing changed, and hands a third failure in a row to a person |
-| Expected numbers | a file in `src/model/` is saved | An agent runs one calculation and reports each expected number of the brief as expected versus found |
+| Expected numbers | a file in `src/model/` is saved | An agent runs one calculation and reports each expected number as expected versus found |
 | Two languages | a page or UI file is saved | An agent lists interface text that exists in only one language |
 | Browser scenarios | the agent ends a turn | Runs the Playwright scenarios at phone and desktop sizes when the code changed |
 
@@ -204,7 +204,7 @@ None of them can write files or run shell commands.
 
 ### Tests
 
-162 behavior tests with Vitest (the `calc` command, the HTTP routes and the MCP tools, property tests with fast-check included) and about 115 browser scenarios with Playwright at phone and desktop sizes. Every live service is stubbed, the clock is pinned, and the expected numbers of the brief are asserted with the brief's own tolerances.
+162 behavior tests with Vitest (the `calc` command, the HTTP routes and the MCP tools, property tests with fast-check included) and about 115 browser scenarios with Playwright at phone and desktop sizes. Every live service is stubbed, the clock is pinned, and the expected numbers are asserted with their own tolerances.
 
 ## Requirements
 
