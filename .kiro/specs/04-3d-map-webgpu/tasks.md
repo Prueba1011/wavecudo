@@ -78,10 +78,10 @@ Specs 1 to 3 are done. Commit after each numbered task. Check library APIs (thre
 
 Part of task 13. Each test names its property from `design.md`.
 
-- [ ] 13.1 Property test for Property 1: the GPU engine gives the CPU result. _Validates: Requirements 3.3, 3.6_
-  - Not done: the test browser has no real GPU; pending the user's manual ?test check in Chrome. The scenario is written (e2e/map3d-gpu.spec.ts, runs with E2E_GPU=1).
-- [ ] 13.2 Property test for Property 2: the GPU keeps the mass balance. _Validates: Requirements 3.5_
-  - Not done: the test browser has no real GPU; pending the user's manual ?test check in Chrome.
+- [x] 13.1 Property test for Property 1: the GPU engine gives the CPU result. _Validates: Requirements 3.3, 3.6_
+  - Checked by hand on 4 December 2026 with `/map3d?test` in a browser with a hardware WebGPU adapter: largest end-of-day depth difference 0.027 mm (day 2026-11-20, row 33, column 115; the limit is 2 mm), 0 zones with another level, hits 22 and 25 of 35 on both engines, worst daily balance 0.0003 % on the GPU against 0.0002 % on the CPU (the limit is 0.1 %), run times GPU 2.5 s and CPU 18.2 s. The automated scenario runs with E2E_GPU=1 in such a browser.
+- [x] 13.2 Property test for Property 2: the GPU keeps the mass balance. _Validates: Requirements 3.5_
+  - Checked by hand on 4 December 2026 with `/map3d?test` in a browser with a hardware WebGPU adapter: largest end-of-day depth difference 0.027 mm (day 2026-11-20, row 33, column 115; the limit is 2 mm), 0 zones with another level, hits 22 and 25 of 35 on both engines, worst daily balance 0.0003 % on the GPU against 0.0002 % on the CPU (the limit is 0.1 %), run times GPU 2.5 s and CPU 18.2 s. The automated scenario runs with E2E_GPU=1 in such a browser.
 - [x] 13.3 Property test for Property 3: the browser chain matches the server. _Validates: Requirements 4.3, 4.4_
   - Written as the browser scenario "the page computes the water on the CPU and today's figures match the summary" (e2e/map3d.spec.ts): each case simulates a whole season in the browser, so one case per run.
 - [x] 13.4 Property test for Property 4: water is drawn only where there is water. _Validates: Requirements 5.3_
