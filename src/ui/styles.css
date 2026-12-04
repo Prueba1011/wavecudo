@@ -316,3 +316,9 @@ table.plain td { border-bottom: 1px solid var(--line); padding: .4rem; vertical-
 .block-label.candidate { color: var(--blue); border-color: var(--blue); }
 .area-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin: .25rem 0 .5rem; }
 .area-controls select { font: inherit; border: 1.5px solid var(--ink); background: var(--paper); padding: .3rem .5rem; }
+
+/* ---- news review */
+.row-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; }
+.marks { list-style: none; display: flex; flex-wrap: wrap; gap: .35rem; margin: .35rem 0; padding: 0; }
+.marks .chip { text-transform: none; letter-spacing: 0; font-weight: 500; }
+blockquote.small { margin: .25rem 0; padding-left: .75rem; border-left: 3px solid var(--line); }

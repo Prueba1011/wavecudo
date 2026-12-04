@@ -15,7 +15,7 @@ export function FoundPanel({ summary, access, onNews }: { summary: Summary; acce
   return (
     <>
       <h2 className="section-title">{t("team.news.title")}</h2>
-      <NewsPanel access={access} onCount={onNews} />
+      <NewsPanel summary={summary} access={access} onCount={onNews} />
       <h2 className="section-title">{t("team.upd.title")}</h2>
       <Updates summary={summary} access={access} />
     </>

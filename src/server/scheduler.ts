@@ -10,6 +10,7 @@ import { MAIN_AREA, readSummary } from "./summary-store";
 import { ensureMosaic } from "./terrain-source";
 import { nextToModel, updateArea } from "./areas/registry";
 import { modelRequestedAreas } from "./env";
+import { checkDailySearch } from "./news/run";
 
 export const CHECK_EVERY_MS = 15_000;
 export const REPORT_WAIT_MS = 120_000;
@@ -134,6 +135,14 @@ export function startScheduler(): void {
   // the terrain mosaic is downloaded into the data folder on the first start when it is missing from assets/dem and from the data folder
   void ensureMosaic().catch((error: unknown) => console.warn(`[wavecudo] terrain mosaic: ${(error as Error).message}`));
   const timer = setInterval(() => void check().catch((e) => console.error("[wavecudo] scheduler", e)), CHECK_EVERY_MS);
+  // the news search: checked every 60 s, it runs once per Lima day at the first check at or after 7:00
+  setInterval(() => {
+    try {
+      checkDailySearch();
+    } catch (e) {
+      console.error("[wavecudo] news", e);
+    }
+  }, 60_000);
   globalThis.__wavecudoScheduler = { timer };
   void check().catch((e) => console.error("[wavecudo] scheduler", e));
 }

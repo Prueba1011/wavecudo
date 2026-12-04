@@ -90,8 +90,10 @@ test("tapping a zone opens its card, and tapping outside the block says only the
 
   // a tap in the corner of the map is outside the modeled block
   // the corner of the map is outside the block (the map keeps a margin around it), and the card does not reach it
+  // and marks the neighboring block, offering to ask for it
   await map.click({ position: { x: 3, y: 3 } });
-  await expect(page.getByTestId("outside-note")).toBeVisible();
+  await expect(page.getByTestId("block-request")).toBeVisible();
+  await expect(page.getByTestId("ask-area")).toHaveText("Ask for this area");
 });
 
 test("the address search lists only places inside the zones, and choosing one opens its zone", async ({ page, request }) => {

@@ -121,11 +121,11 @@ test("did we get it right? shows the measured numbers, the 2023 warning, a forec
   await expect(page.getByText("Where the model fails")).toBeVisible();
 });
 
-test("what the server found: the news search is not connected yet, and the updates list their sources", async ({ page, request }) => {
+test("what the server found: the news asks for the team key, and the updates list their sources", async ({ page, request }) => {
   const summary = await loadSummary(request);
   await openPage(page, "/team", "en");
   await page.getByTestId("tab-found").click();
-  await expect(page.getByTestId("news-panel")).toContainText("not connected yet");
+  await expect(page.getByTestId("news-panel")).toContainText("Enter the team key to review the news.");
   const updates = page.getByTestId("updates");
   await expect(updates.getByTestId("update-calc")).toContainText(`${summary.calculation.reportsApplied} of ${summary.calculation.reportsTotal} reports`);
   await expect(updates.getByTestId("update-rain")).toContainText("backup copy");
