@@ -1,0 +1,16 @@
+{
+    "version": "v1",
+    "hooks": [
+        {
+            "name": "Browser scenarios",
+            "description": "When the agent finishes a turn: run the Playwright scenarios at phone and desktop sizes (long timeout), only if the code changed since the last run. Exit 1 hands the failure back to the agent; after 3 failures in a row it reports the failure for a person to look at, so the turn ends cleanly. Disabled until the app and its tests exist. Adjust the script name to the real one.",
+            "trigger": "Stop",
+            "action": {
+                "type": "command",
+                "command": "node .kiro/hooks/scripts/run-on-change.mjs browser-scenarios -- npm run test:e2e"
+            },
+            "timeout": 900,
+            "enabled": true
+        }
+    ]
+}

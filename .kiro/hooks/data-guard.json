@@ -1,0 +1,17 @@
+{
+    "version": "v1",
+    "hooks": [
+        {
+            "name": "Data guard",
+            "description": "Before any file write or shell command: block changes to assets/. The data files are sourced and read-only; derived data goes to the data folder (DATA_DIR) or the build.",
+            "trigger": "PreToolUse",
+            "matcher": "^(fs_write|fs_append|str_replace|delete_file|execute_pwsh|execute_bash)$",
+            "action": {
+                "type": "command",
+                "command": "node .kiro/hooks/scripts/data-guard.mjs"
+            },
+            "timeout": 10,
+            "enabled": true
+        }
+    ]
+}

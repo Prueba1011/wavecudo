@@ -1,0 +1,16 @@
+{
+    "version": "v1",
+    "hooks": [
+        {
+            "name": "Expected numbers",
+            "description": "After model code in src/model/ is saved: run one calculation with the stored weather and compare the balance, the 2023 warning, the hits and the AUC with BRIEF.md section 4. Its output is a report. Disabled until the calculation exists.",
+            "trigger": "PostFileSave",
+            "matcher": "(^|[\\\\/])src[\\\\/]model[\\\\/]",
+            "action": {
+                "type": "agent",
+                "prompt": "Model code was just saved. Run `npm run calc` with the stored weather backup and read the summary it writes. Compare with the expected numbers in BRIEF.md section 4: worst daily balance error below 0.1 % and every depth at 0 or above; 2023 replay warning in week 11, model peak week 19, real peak week 20 (9 weeks of warning, 1 week early), AUC 0.56, press places 3 of 5; hits 22 of 35 alone and 25 of 35 with earlier reports (within 2); blind-basin AUC within 0.05 of 0.65. Report each number as `expected vs found`, or say they all hold. Your output is this report; leave the files as they are."
+            },
+            "enabled": true
+        }
+    ]
+}

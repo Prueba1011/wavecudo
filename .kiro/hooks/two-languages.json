@@ -1,0 +1,16 @@
+{
+    "version": "v1",
+    "hooks": [
+        {
+            "name": "Two languages",
+            "description": "After a page or UI file is saved: report interface text that exists in one language only, with file and line. Report only.",
+            "trigger": "PostFileSave",
+            "matcher": "(^|[\\\\/])src[\\\\/](app|ui|pages-[\\w-]+)[\\\\/].*\\.(ts|tsx)$",
+            "action": {
+                "type": "agent",
+                "prompt": "A page or UI file was just saved. Read it and list every piece of interface text a visitor can see (labels, buttons, headings, messages, aria and alt texts, placeholders) that exists in only one language: Spanish (Peru) missing its English pair, or English missing its Spanish pair. Place names, institutions, news quotes, notes people write and MCP tool names stay as they are and are fine. Report each as `file:line - text`, or write \"clear\" when every text has both. Your output is this report; leave the files as they are."
+            },
+            "enabled": true
+        }
+    ]
+}
