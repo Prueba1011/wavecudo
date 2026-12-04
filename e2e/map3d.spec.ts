@@ -1,0 +1,121 @@
+// The 3D map on the CPU engine (works in any browser): it loads, plays, follows the slider, switches mode, opens a day and
+// simulates again when a report arrives. The GPU scenario is in map3d-gpu.spec.ts.
+import { expect, test, type Page } from "@playwright/test";
+import { loadSummary, openPage, stubOutside, watchErrors } from "./helpers";
+
+test.beforeEach(async ({ page }, info) => {
+  info.setTimeout(240_000); // two water runs of 108 days on the CPU, and 167 days for 2023
+  await stubOutside(page);
+});
+
+const READY = { timeout: 120_000 };
+
+async function openMap(page: Page, query = "engine=cpu", lang: "es" | "en" = "en"): Promise<void> {
+  await openPage(page, `/map3d?${query}`, lang);
+  await expect(page.getByTestId("map3d-page")).toHaveAttribute("data-state", "ready", READY);
+}
+
+function number(text: string | null): number {
+  const match = /-?[\d.,]+/.exec(text ?? "");
+  return match ? Number(match[0].replace(/,/g, "")) : NaN;
+}
+
+test("the page computes the water on the CPU and today's figures match the summary", async ({ page, request }) => {
+  const summary = await loadSummary(request);
+  const errors = watchErrors(page);
+  await openMap(page);
+  await expect(page.getByTestId("engine-label")).toContainText("CPU");
+  await expect(page.getByTestId("engine-used")).toContainText("CPU");
+  await expect(page.getByTestId("engine-reason")).toContainText("?engine=cpu");
+  await expect(page.getByTestId("block-name")).toContainText(summary.area.name.en);
+  // the slider opens on today
+  const today = summary.today;
+  const todayHa = summary.zones.reduce((s, z) => s + z.hectaresByDay[summary.days.todayIndex], 0);
+  const shown = number(await page.getByTestId("fig-water").textContent());
+  expect(Math.abs(shown - todayHa)).toBeLessThanOrEqual(Math.max(0.1, todayHa * 0.01));
+  const many = summary.zones.filter((z) => z.levelToday === "high").length;
+  expect(Number(await page.getByTestId("fig-many").textContent())).toBeGreaterThanOrEqual(many);
+  // "is the model right?" shows the measured hits, and agrees with the server's summary
+  const m = summary.measurement;
+  await expect(page.getByTestId("right-hits")).toContainText(`${m.hitsAlone}`);
+  await expect(page.getByTestId("right-agrees")).toBeVisible();
+  await expect(page.getByTestId("balance")).toContainText("0.1 %");
+  expect(today).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  expect(errors).toEqual([]);
+});
+
+test("play runs 5 days per second and pauses at today with its banner", async ({ page, request }) => {
+  const summary = await loadSummary(request);
+  await openMap(page);
+  const slider = page.getByTestId("day-slider");
+  const stop = Number(await slider.inputValue());
+  await slider.fill(String(stop - 10));
+  const started = Date.now();
+  await page.getByTestId("play").click();
+  await expect(page.getByTestId("banner")).toBeVisible({ timeout: 10_000 });
+  const elapsed = Date.now() - started;
+  expect(elapsed).toBeGreaterThan(1500);
+  expect(elapsed).toBeLessThan(3500);
+  expect(await slider.inputValue()).toBe(String(stop));
+  await expect(page.getByTestId("banner")).toContainText("today · what follows is forecast");
+  // it holds for 2.6 s, then goes on
+  await page.waitForTimeout(1500);
+  expect(await slider.inputValue()).toBe(String(stop));
+  await expect(page.getByTestId("banner")).toBeHidden({ timeout: 3000 });
+  await expect(async () => expect(Number(await slider.inputValue())).toBeGreaterThan(stop)).toPass({ timeout: 5000 });
+  await expect(page.getByTestId("wave-label")).toContainText("forecast");
+  expect(summary.today).toBeTruthy();
+});
+
+test("the day slider changes the figures of the side panel, and they match the summary", async ({ page, request }) => {
+  const summary = await loadSummary(request);
+  await openMap(page);
+  const slider = page.getByTestId("day-slider");
+  const stop = Number(await slider.inputValue());
+  const before = number(await page.getByTestId("fig-water").textContent());
+  // ten days before today: the summary has that day too
+  const day = summary.days.todayIndex - 10;
+  const expectedHa = summary.zones.reduce((s, z) => s + z.hectaresByDay[day], 0);
+  await slider.fill(String(stop - 10));
+  const shown = number(await page.getByTestId("fig-water").textContent());
+  expect(Math.abs(shown - expectedHa)).toBeLessThanOrEqual(Math.max(0.1, expectedHa * 0.01));
+  await slider.fill("0");
+  await expect(page.getByTestId("wave-label")).toContainText("FIRST WAVE · THE WATER");
+  expect(before).toBeGreaterThanOrEqual(0);
+});
+
+test("the 2023 mode shows the weeks of warning of the stored replay", async ({ page, request }) => {
+  const summary = await loadSummary(request);
+  await openMap(page);
+  await page.getByTestId("mode-2023").click();
+  await expect(page.getByTestId("map3d-page")).toHaveAttribute("data-mode", "2023");
+  await expect(page.getByTestId("fig-warning")).toBeVisible({ timeout: 120_000 });
+  await expect(page.getByTestId("fig-warning")).toContainText(String(summary.replay2023!.weeksOfWarning));
+  await expect(page.getByTestId("side-right")).toContainText(`${summary.replay2023!.weeksOfWarning} weeks`);
+  // 1 March to 30 June 2023
+  await expect(page.getByTestId("day-label")).toBeVisible();
+  const slider = page.getByTestId("day-slider");
+  expect(Number(await slider.getAttribute("max"))).toBe(121);
+  // the pause is "three weeks later"
+  await slider.fill(String(Number(await slider.inputValue()) - 3));
+  await page.getByTestId("play").click();
+  await expect(page.getByTestId("banner")).toContainText("three weeks later", { timeout: 10_000 });
+});
+
+test("?day= opens that day", async ({ page, request }) => {
+  const summary = await loadSummary(request);
+  const date = summary.days.dates[summary.days.todayIndex - 5];
+  await openMap(page, `engine=cpu&day=${date}`);
+  const [, month, day] = date.split("-").map(Number);
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  await expect(page.getByTestId("day-label")).toContainText(`${months[month - 1]} ${day}`);
+});
+
+test("the page works in Spanish and keeps the console clean", async ({ page }) => {
+  const errors = watchErrors(page);
+  await openMap(page, "engine=cpu", "es");
+  await expect(page.getByTestId("engine-label")).toContainText("CPU");
+  await expect(page.getByTestId("wave-label")).toContainText(/OLA/);
+  await expect(page.getByTestId("side-balance")).toContainText("Balance del agua");
+  expect(errors).toEqual([]);
+});

@@ -50,8 +50,8 @@ export function assetFile(name: string): PublicFile | null {
   return found ? { ...found, contentType: type } : null;
 }
 
-/** The weather the last calculation used, so the 3D page can run the water with the same rain. */
+/** The weather the last calculation used, so the 3D page can run the water with the same rain: the last saved live response, else the stored backup (as the calculation does). */
 export function weatherFile(): PublicFile | null {
-  const found = existing(path.join(dataDir(), "weather-now.json"));
+  const found = existing(path.join(dataDir(), "weather-now.json")) ?? existing(path.join(assetsDir(), "data", "clima-ahora.json"));
   return found ? { ...found, contentType: "application/json" } : null;
 }

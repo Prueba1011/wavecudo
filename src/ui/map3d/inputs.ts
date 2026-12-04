@@ -21,7 +21,7 @@ import {
   type RawWeatherFile,
 } from "@/model/asset-mappers";
 import type { Basin, District, Place, Pump, Report, Summary, TerrainGrid, Validation2023, ValidationNow, Weather } from "@/model/types";
-import { fetchJson, HttpError } from "../lib/fetch";
+import { fetchJson } from "../lib/fetch";
 
 /** A GeoJSON file as the page draws it (the UNOSAT flood polygons). */
 export interface FloodPolygons {
@@ -52,15 +52,9 @@ export async function loadTerrain(blockId: string): Promise<TerrainGrid> {
   return mapTerrain(await file<RawTerrain>("relieve-fabdem.json"), "FABDEM V1-2 (relieve-fabdem.json)");
 }
 
-/** The weather of the last calculation. Without a saved live response the stored backup is used, as the server does. */
+/** The weather of the last calculation: the saved live response, or the stored backup when there is none (the server decides). */
 export async function loadWeatherNow(): Promise<Weather> {
-  try {
-    const saved = await fetchJson<RawWeatherFile & { descargado?: string }>("/data/weather", { retries: 0 });
-    return mapWeatherBackup(saved);
-  } catch (error) {
-    if (!(error instanceof HttpError) || error.status !== 404) throw error;
-    return mapWeatherBackup(await file<RawWeatherFile>("clima-ahora.json"));
-  }
+  return mapWeatherBackup(await fetchJson<RawWeatherFile>("/data/weather"));
 }
 
 export async function loadReports(): Promise<Report[]> {

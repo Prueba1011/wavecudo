@@ -60,6 +60,16 @@ export function enqueue(payload: ReportPayload): boolean {
 export type SendResult = { kind: "sent"; report: unknown } | { kind: "rejected"; status: number; message: string } | { kind: "retry" };
 
 /** Sends one report. Network errors and server errors other than 400 and 413 ask the caller to keep it for later. */
+/** Tells the other open tabs of the app (the 3D map) that a report was sent, so they simulate again without waiting for their next check. */
+function announceReport(): void {
+  try {
+    const channel = new BroadcastChannel("wavecudo");
+    channel.postMessage("report");
+    channel.close();
+  } catch {
+    // no BroadcastChannel: the other tabs find the report on their next check
+  }
+}
 export async function sendReport(payload: ReportPayload): Promise<SendResult> {
   try {
     const response = await fetch("/api/reports", {
@@ -68,7 +78,10 @@ export async function sendReport(payload: ReportPayload): Promise<SendResult> {
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(30_000),
     });
-    if (response.status === 201) return { kind: "sent", report: (await response.json()).report };
+    if (response.status === 201) {
+      announceReport();
+      return { kind: "sent", report: (await response.json()).report };
+    }
     if (response.status === 400 || response.status === 413) {
       const body = (await response.json().catch(() => ({}))) as { error?: string };
       return { kind: "rejected", status: response.status, message: body.error ?? String(response.status) };

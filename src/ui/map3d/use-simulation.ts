@@ -72,6 +72,7 @@ export function useSimulation({ choice, test, mode }: Options): Simulation {
         setNow(analyzeNow(loaded, water));
         setRunMs(performance.now() - started);
         setReplay(null);
+        replayStarted.current = false;
         if (test) {
           const cpu = (cpuRef.current ??= await createCpuEngine());
           const cpuWater = await runNowWater(cpu, loaded);
@@ -91,26 +92,24 @@ export function useSimulation({ choice, test, mode }: Options): Simulation {
     };
   }, [choice, test, tick]);
 
-  // 2. the 2023 replay, the first time the mode is asked for
+  // 2. the 2023 replay, the first time the mode is asked for (once the first Now simulation is done)
+  const replayStarted = useRef(false);
   useEffect(() => {
-    if (mode !== "2023" || !inputs || !engineRef.current || replay || state.phase !== "ready") return;
-    let cancelled = false;
+    if (mode !== "2023" || !inputs || !now || !engineRef.current || replayStarted.current) return;
+    replayStarted.current = true;
+    const chosen = engineRef.current;
     (async () => {
       try {
-        setState({ phase: "running", fraction: 0, engine: engineRef.current!.engine.kind });
-        const season = await run2023Water(engineRef.current!.engine, inputs, (f) => !cancelled && setState({ phase: "running", fraction: f, engine: engineRef.current!.engine.kind }));
-        if (cancelled) return;
+        setState({ phase: "running", fraction: 0, engine: chosen.engine.kind });
+        const season = await run2023Water(chosen.engine, inputs, (f) => setState({ phase: "running", fraction: f, engine: chosen.engine.kind }));
         setReplay(analyze2023(inputs, season));
         setState({ phase: "ready" });
       } catch (error) {
-        if (!cancelled) setState({ phase: "error", message: (error as Error).message });
+        replayStarted.current = false;
+        setState({ phase: "error", message: (error as Error).message });
       }
     })();
-    return () => {
-      cancelled = true;
-    };
-  }, [mode, inputs, replay, state.phase]);
-
+  }, [mode, inputs, now]);
   // 3. new reports: poll every 15 s and when another tab announces one; simulate the season again when they changed
   const check = useCallback(async () => {
     if (!inputs || state.phase !== "ready") return;
