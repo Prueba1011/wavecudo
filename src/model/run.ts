@@ -1,7 +1,7 @@
 // One calculation of a block: water (model alone and corrected by reports), mosquitoes, zones, measurement, summary.
 // The same code runs on the server and, for the water and the mosquitoes, in the 3D page.
 import { addDays, epiWeek } from "./calendar";
-import { analyzeZones, visibleWeeks, VISIBLE_DAYS_BACK } from "./analysis";
+import { analyzeZones, ANALYSIS_DAYS_BACK, visibleWeeks, VISIBLE_DAYS_BACK } from "./analysis";
 import { prepareReports } from "./corrections";
 import { compressLayer, encodeLayer, mosquitoChar, waterChar } from "./layers";
 import { basinAuc, countHits, longestRuns, pressWetNow } from "./measure";
@@ -25,8 +25,6 @@ import type {
 } from "./types";
 
 export const SUMMARY_VERSION = 1;
-/** The normalizer of the 7-day risk looks at the days from today - 48 to the last forecast day. */
-export const NORMALIZER_DAYS_BACK = 48;
 
 export interface BlockInputs {
   areaId: string;
@@ -145,7 +143,7 @@ export function runBlock(inputs: BlockInputs): Summary {
   // ---- mosquitoes
   progress(0.65, "mosquitoes");
   const mosquito = runMosquitoes(corrected.endDepth, river, weather.meanTemp);
-  const p95 = percentile95(mosquito.risk7, todayIndex - NORMALIZER_DAYS_BACK, lastDay);
+  const p95 = percentile95(mosquito.risk7, todayIndex - ANALYSIS_DAYS_BACK, lastDay);
 
   // ---- zones, reports
   progress(0.75, "zones");
@@ -177,11 +175,13 @@ export function runBlock(inputs: BlockInputs): Summary {
 
   // ---- forecast: the city's mosquito peak, and when cases should start
   const city7 = mosquito.city7;
-  let seasonPeak = 0;
-  for (let d = 0; d <= lastDay; d++) if (city7[d] > city7[seasonPeak]) seasonPeak = d;
+  // the temperature for the case delay is read on the day of the city's highest 7-day risk in the analysis window (today - 48 to the last forecast day)
+  const windowFrom = Math.max(0, todayIndex - ANALYSIS_DAYS_BACK);
+  let windowPeak = windowFrom;
+  for (let d = windowFrom; d <= lastDay; d++) if (city7[d] > city7[windowPeak]) windowPeak = d;
   let peakDay = -1;
   for (let d = todayIndex; d <= lastDay; d++) if (city7[d] > 0 && (peakDay < 0 || city7[d] > city7[peakDay])) peakDay = d;
-  const delay = city7[seasonPeak] > 0 ? caseDelayDays(weather.meanTemp[seasonPeak]) : null;
+  const delay = city7[windowPeak] > 0 ? caseDelayDays(weather.meanTemp[windowPeak]) : null;
   const mosquitoPeak = peakDay >= 0 ? dates[peakDay] : null;
   const casesStart = mosquitoPeak && delay !== null ? addDays(mosquitoPeak, delay) : null;
 

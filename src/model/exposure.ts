@@ -1,7 +1,7 @@
 // Exposed places (BRIEF.md section 4 "Exposed places").
 // A place is exposed on a day when the day's highest depth is 10 cm or more in any non-river cell of the 5 x 5 cells
 // around it, or when the normalized 7-day risk is 0.3 or more in any of the 7 x 7 cells around it. The mosquito test
-// applies only from the day the city's 7-day risk first reaches 10 % of its maximum in the season.
+// applies only from the first day in the analysis window on which the city's 7-day risk reaches 10 % of its maximum in that window.
 import { cellOf, distanceMeters } from "./terrain";
 import type { ExposedPlace, Place, Report, SeasonResult, TerrainGrid } from "./types";
 
@@ -9,26 +9,35 @@ export const WATER_EXPOSURE_M = Math.fround(0.1);
 export const MOSQUITO_EXPOSURE = 0.3;
 export const EXPOSURE_DAYS_AHEAD = 14;
 
-/** Places with the same name within 150 m count once. The first one in the file stays (the MINEDU and SUSALUD records come before the OpenStreetMap ones). */
+/**
+ * Two places with the same name (ignoring case) within 150 m count once: the first in the file stays, with the larger of the two
+ * student counts. Its people count stays its own.
+ */
 export function dedupePlaces(places: Place[]): Place[] {
   const kept: Place[] = [];
   for (const place of places) {
     const key = place.name.toLocaleLowerCase("es");
-    const dup = kept.some((k) => k.name.toLocaleLowerCase("es") === key && distanceMeters(k.lat, k.lon, place.lat, place.lon) <= 150);
-    if (!dup) kept.push(place);
+    const first = kept.find((k) => k.name.toLocaleLowerCase("es") === key && distanceMeters(k.lat, k.lon, place.lat, place.lon) <= 150);
+    if (!first) {
+      kept.push({ ...place });
+    } else if (place.students !== null && (first.students === null || place.students > first.students)) {
+      first.students = place.students;
+    }
   }
   return kept;
 }
 
-/** First day on which the city's 7-day risk reaches 10 % of its maximum in the season (index), or null. */
-export function mosquitoStartDay(city7: Float64Array): number | null {
+/**
+ * First day of the analysis window (index, from `from` to `to`) on which the city's 7-day risk reaches 10 % of its maximum
+ * in that window, or null.
+ */
+export function mosquitoStartDay(city7: Float64Array, from: number, to: number): number | null {
   let max = 0;
-  for (const v of city7) if (v > max) max = v;
+  for (let d = from; d <= to; d++) if (city7[d] > max) max = city7[d];
   if (max <= 0) return null;
-  for (let d = 0; d < city7.length; d++) if (city7[d] >= 0.1 * max) return d;
+  for (let d = from; d <= to; d++) if (city7[d] >= 0.1 * max) return d;
   return null;
 }
-
 export interface ExposureInput {
   terrain: TerrainGrid;
   season: SeasonResult;

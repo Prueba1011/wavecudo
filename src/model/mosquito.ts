@@ -101,6 +101,10 @@ function emerged(progress: number): number {
  * it was dry, which makes a cell's emergence on day d the sum, over the birth days since its wet run began, of a global
  * table. This is the cohort rule of BRIEF.md, computed once per birth day instead of once per cell.
  *
+ * Each day a cohort advances MDR(T) in development, its remaining weight is multiplied by pEA(T)^MDR(T), and it releases
+ * its remaining weight x (the day's increase of the emerged fraction) / (1 - the fraction before the day). It is removed
+ * at 115 % of development.
+ *
  * Returns F where F[s][d] is the adults that emerge on day d from cohorts born on days s to d - 1.
  */
 export function emergenceTable(temps: number[]): Float64Array[] {
@@ -116,12 +120,16 @@ export function emergenceTable(temps: number[]): Float64Array[] {
   for (let b = 0; b < days; b++) {
     const row = new Float64Array(days);
     let progress = 0;
+    let fraction = 0;
     let weight = born[b];
     for (let d = b + 1; d < days; d++) {
-      const next = progress + mdr[d];
+      progress += mdr[d];
       weight *= survive[d];
-      row[d] = weight * (emerged(next) - emerged(progress));
-      progress = next;
+      const next = emerged(progress);
+      const release = fraction < 1 ? (weight * (next - fraction)) / (1 - fraction) : 0;
+      row[d] = release;
+      weight -= release;
+      fraction = next;
       if (progress >= EMERGE_TO) break;
     }
     each.push(row);
@@ -136,14 +144,6 @@ export function emergenceTable(temps: number[]): Float64Array[] {
   }
   return table;
 }
-
-/**
- * Reading of the cohort rule that BRIEF.md leaves open. The text says to update the existing cohorts first, then to kill them when the cell
- * is dry. With emergeOnDyingDay true (the literal order) cohorts emerge on the day their cell dries. With false they die first and
- * nothing emerges that day. See the hand-over of spec 1.
- */
-export const MOSQUITO_RULES = { emergeOnDyingDay: true };
-
 export interface MosquitoSeason {
   /** Transmission risk per cell and day: emerging adults x relative R0(T). */
   risk: Float32Array[];
@@ -155,8 +155,8 @@ export interface MosquitoSeason {
 
 /**
  * Cohorts per cell and day. `endDepth` is the end-of-day depth per day (after corrections), `river` marks river cells.
- * On each day the cohorts that exist at its start emerge first. Then, when the cell holds water of 2 cm or more and is
- * not river, a new cohort is born. Otherwise all its cohorts die.
+ * On a day the cell is dry (below 2 cm) or river, all its cohorts die before anything emerges. Otherwise the existing cohorts
+ * emerge, and then a new cohort is born.
  */
 export function runMosquitoes(endDepth: Float32Array[], river: Uint8Array, temps: number[]): MosquitoSeason {
   const days = endDepth.length;
@@ -174,7 +174,7 @@ export function runMosquitoes(endDepth: Float32Array[], river: Uint8Array, temps
     for (let q = 0; q < cells; q++) {
       const s = runStart[q];
       const wet = depth[q] >= PUDDLE_M && river[q] === 0;
-      if (s >= 0 && (wet || MOSQUITO_RULES.emergeOnDyingDay)) today[q] = table[s][d] * r0[d];
+      if (s >= 0 && wet) today[q] = table[s][d] * r0[d];
       if (wet) {
         if (s < 0) runStart[q] = d;
       } else {

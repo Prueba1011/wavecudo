@@ -23,8 +23,8 @@ import type {
 
 export const VISIBLE_WEEKS_BACK_DAYS = 54;
 export const VISIBLE_DAYS_BACK = 14;
-/** Share of a zone's non-river cells that counts as its deepest water (2 %). */
-const DEEPEST_SHARE = 0.02;
+/** The analysis window runs from today - 48 days to the last forecast day. */
+export const ANALYSIS_DAYS_BACK = 48;
 
 const round2 = (v: number): number => Math.round(v * 100) / 100;
 const round1 = (v: number): number => Math.round(v * 10) / 10;
@@ -84,12 +84,14 @@ export interface ZoneAnalysis {
   mosquitoFrom: number | null;
 }
 
-function kthLargest(values: Float32Array, k: number): number {
-  // values is a scratch copy owned by the caller
+/**
+ * "Deepest water" of a zone: sort its N non-river values from shallow to deep and take the value at position floor(0.98 x N) - 1,
+ * counting from 0 (one cell alone can be a hole in the terrain). The array is a scratch copy owned by the caller.
+ */
+function deepestOf(values: Float32Array): number {
   values.sort();
-  return values[values.length - k];
+  return values[Math.max(0, Math.floor(0.98 * values.length) - 1)];
 }
-
 /** Whole-zone figures, then priority. */
 export function analyzeZones(input: ZoneAnalysisInput): ZoneAnalysis {
   const { terrain, zones, season, mosquito, today, todayIndex, weeks } = input;
@@ -99,6 +101,7 @@ export function analyzeZones(input: ZoneAnalysisInput): ZoneAnalysis {
   const area = terrain.cellMeters[0] * terrain.cellMeters[1];
   const hectaresPerCell = area / 10_000;
   const visibleFrom = Math.max(0, todayIndex - VISIBLE_DAYS_BACK);
+  const windowFrom = Math.max(0, todayIndex - ANALYSIS_DAYS_BACK);
   const zoneId = (cell: number): string | null => {
     const i = input.zoneOfCell[cell];
     return i >= 0 ? zones[i].id : null;
@@ -139,7 +142,7 @@ export function analyzeZones(input: ZoneAnalysisInput): ZoneAnalysis {
   const currentWeek = weeks.list.findIndex((w) => w.start === currentStart);
 
   // ---- exposure
-  const mosquitoFrom = mosquitoStartDay(mosquito.city7);
+  const mosquitoFrom = mosquitoStartDay(mosquito.city7, windowFrom, lastDay);
   const exposed = computeExposure({
     terrain,
     season,
@@ -163,7 +166,7 @@ export function analyzeZones(input: ZoneAnalysisInput): ZoneAnalysis {
     if (list) list.push(r);
     else reportsByZone.set(id, [r]);
   }
-  const recentFrom = addDays(today, -2);
+  const recentFrom = addDays(today, -3);
   const containersFrom = addDays(today, -6);
   const CONTAINER_WEIGHT = { bucket: 1, tire: 2, tank: 3, other: 1 } as const;
 
@@ -198,19 +201,15 @@ export function analyzeZones(input: ZoneAnalysisInput): ZoneAnalysis {
     let next7 = 0;
     const hectaresByDay: number[] = [];
     const deepestByDay: number[] = [];
-    const deepEnoughByDay: boolean[] = new Array(days).fill(false);
-    const k = Math.max(1, Math.ceil(DEEPEST_SHARE * zone.landCells.length));
-    const scratchMax = new Float32Array(zone.landCells.length);
-    const scratchEnd = new Float32Array(zone.landCells.length);
+    const n = zone.landCells.length;
+    const scratch = new Float32Array(n);
     for (let d = 0; d < days; d++) {
       let wet = 0;
       for (const q of zone.cells) if (season.endDepth[d][q] >= PUDDLE_M) wet++;
       zone.landCells.forEach((q, i) => {
-        scratchMax[i] = season.maxDepth[d][q];
-        scratchEnd[i] = season.endDepth[d][q];
+        scratch[i] = season.maxDepth[d][q];
       });
-      const deepest = kthLargest(scratchMax, k);
-      deepEnoughByDay[d] = kthLargest(scratchEnd, k) >= PUDDLE_M;
+      const deepest = deepestOf(scratch);
       if (d >= visibleFrom) {
         hectaresByDay.push(round2(wet * hectaresPerCell));
         deepestByDay.push(round1(deepest * 100));
@@ -218,9 +217,13 @@ export function analyzeZones(input: ZoneAnalysisInput): ZoneAnalysis {
       if (d === todayIndex) todayDeepest = deepest * 100;
       if (d >= todayIndex && d <= Math.min(lastDay, todayIndex + 7) && deepest * 100 > next7) next7 = deepest * 100;
     }
-    let daysInARow = 0;
-    for (let d = todayIndex; d >= 0 && deepEnoughByDay[d]; d--) daysInARow++;
-
+    // days in a row: each cell's current run of days up to today with 2 cm or more, taken at the same position among the cells
+    zone.landCells.forEach((q, i) => {
+      let run = 0;
+      for (let d = todayIndex; d >= 0 && season.endDepth[d][q] >= PUDDLE_M; d--) run++;
+      scratch[i] = run;
+    });
+    const daysInARow = deepestOf(scratch);
     // ---- mosquitoes
     const mosquitoByWeek = weekNorm.map((w) => w[z]);
     const alertValue = alertWeeks.length > 0 ? Math.max(...alertWeeks.map((w) => weekNorm[w][z])) : 0;

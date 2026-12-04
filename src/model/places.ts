@@ -1,15 +1,15 @@
 // Names and people counts of the places where many people gather (BRIEF.md section 3 and section 4 "Exposed places").
 import type { PlaceKind } from "./types";
 
-// Capitals the brief keeps in a name: I.E., IE, UGEL, ESSALUD, MINSA, DIRESA, SARE, II, III and IV.
+// Capitals the brief keeps in a name: I.E., IE, UGEL, ESSALUD, MINSA, DIRESA, SARE, II, III and IV, and UTP, UNP, UDEP and SENATI.
 // Two small additions so names stay readable: longer Roman numerals (a school called "Juan XXIII") and
 // dotted abbreviations such as S.A.C. or E.S.
-const KEEP_CAPS = new Set([
-  "IE", "UGEL", "ESSALUD", "MINSA", "DIRESA", "SARE",
+const ALWAYS_CAPS = new Set(["IE", "UGEL", "ESSALUD", "MINSA", "DIRESA", "SARE", "UTP", "UNP", "UDEP", "SENATI"]);
+// Roman numerals stay in capitals only when the name came in capitals, so a word like "Vi" is not touched.
+const ROMAN = new Set([
   "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI",
   "XVII", "XVIII", "XIX", "XX", "XXI", "XXII", "XXIII",
 ]);
-
 const LOWER_WORDS = new Set(["de", "del", "la", "las", "los", "el", "y", "e", "en", "al", "a", "con", "por", "para", "o", "u"]);
 
 const DOTTED_ABBREVIATION = /^(?:\p{L}\.){2,}\p{L}?\.?$/u;
@@ -27,7 +27,8 @@ export function titleCase(name: string): string {
       const bare = token.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
       const noDots = bare.replace(/\./g, "").toUpperCase();
       if (DOTTED_ABBREVIATION.test(bare)) return token.toUpperCase();
-      if (KEEP_CAPS.has(noDots) && bare === bare.toUpperCase()) return token.toUpperCase();
+      if (ALWAYS_CAPS.has(noDots)) return token.toUpperCase();
+      if (ROMAN.has(noDots) && bare === bare.toUpperCase()) return token.toUpperCase();
       if (index > 0 && LOWER_WORDS.has(bare.toLocaleLowerCase("es"))) return token.toLocaleLowerCase("es");
       return capitalizeRuns(token);
     })

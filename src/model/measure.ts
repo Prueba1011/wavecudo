@@ -49,7 +49,7 @@ export const RANDOM_CELLS = 3000;
 export const RANDOM_SEED = 12345;
 
 /**
- * AUC of the blind basins against 3,000 random non-river cells (Park-Miller, seed 12345). Ties count half; 0.5 is chance.
+ * AUC of the blind basins against 3,000 random non-river cells (Park-Miller, seed 12345, x first, then y). Ties count half; 0.5 is chance.
  * Returns null when no basin falls inside the block.
  */
 export function basinAuc(
@@ -66,11 +66,13 @@ export function basinAuc(
   }
   if (basinScores.length === 0) return { auc: null, count: 0 };
 
+  // Each try draws x = floor(value x columns) and then y = floor(value x rows); a river cell is drawn again.
   const rng = new ParkMiller(RANDOM_SEED);
-  const total = columns * rows;
   const randomScores: number[] = [];
   while (randomScores.length < RANDOM_CELLS) {
-    const cell = rng.below(total);
+    const x = rng.below(columns);
+    const y = rng.below(rows);
+    const cell = y * columns + x;
     if (river[cell] === 1) continue;
     randomScores.push(diskScore(runs, columns, rows, cell));
   }
