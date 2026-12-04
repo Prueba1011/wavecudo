@@ -2,13 +2,14 @@
 
 Early-warning web app for dengue in Piura, Peru. Heavy rain floods the streets (the first wave). The standing water breeds *Aedes aegypti* mosquitoes, and about a month later dengue cases rise (the second wave). Wavecudo computes the water street by street from rain and terrain, turns it into mosquitoes with a temperature-driven model, and summarizes it per zone of about 520 m. Residents read what is coming and what to do, and correct the map from their phones.
 
-The full specification is `BRIEF.md`. The build is split into six specs in `.kiro/specs/`. This README grows with each one.
+Live: https://wavecudo.botsperu.com
 
-## Status
+The build is split into six specs in `.kiro/specs/`, with the project rules in `.kiro/steering/`, the hooks in `.kiro/hooks/` and the review agents in `.kiro/agents/`.
+
+## What is built
 
 - Spec 1 (model and calculation): the shared model in `src/model/`, the `calc` command and the behavior tests.
-- Spec 2 (server and resident pages): the Next.js server, the reports API, the scheduler, and the pages Home, My zone, Report and How it works. 
-
+- Spec 2 (server and resident pages): the Next.js server, the reports API, the scheduler, and the pages Home, My zone, Report and How it works.
 - Spec 3 (health team and brigade): the Health team page (five figures, ranked priorities, route builder, "did we get it right?", what the server found) and the Brigade page.
 - Spec 4 (3D map): /map3d, with the water computed in the browser on the GPU (WebGPU) or on the CPU, the mosquito chain on top, a timeline, layers and the satellite radar.
 - Spec 5 (MCP server and AI agents page): six read-only MCP tools over stdio and Streamable HTTP, and /agents, a live client of them.
@@ -113,7 +114,7 @@ docker compose up --build -d
 
 - The image is `Dockerfile` (Node 22, multi-stage). `docker-compose.yml` mounts the volume `wavecudo-data` at `/data`, which is `DATA_DIR`. Keep that volume: it holds the reports, the photos, the summaries and the brigade code.
 - Phones need HTTPS for the camera and the GPS. Put a reverse proxy with a certificate in front of port 3000 (Caddy, nginx or Traefik), let it send `x-forwarded-for`, and set `TRUST_PROXY=true`. Without that the limit of 40 reports per address and the "team only" check cannot tell visitors apart.
-- Set `TEAM_KEY` (and `FIRECRAWL_API_KEY` for the news search, from a later step) in the environment or in a `.env` file next to the compose file. Never commit them.
+- Set `TEAM_KEY` (and `FIRECRAWL_API_KEY` for the news search) in the environment or in a `.env` file next to the compose file. Never commit them.
 - The terrain mosaic (19.6 MB) is not in the image. The server downloads it into `/data` on the first start when it is not in `assets/dem/`.
 
 ## Settings
