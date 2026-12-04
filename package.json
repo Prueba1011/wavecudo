@@ -9,19 +9,30 @@
     "node": ">=22"
   },
   "scripts": {
+    "dev": "npm run build:worker && cross-env NODE_OPTIONS=--use-system-ca next dev",
+    "build": "npm run build:worker && cross-env NODE_OPTIONS=--use-system-ca next build",
+    "start": "cross-env NODE_OPTIONS=--use-system-ca next start",
+    "build:worker": "esbuild src/server/calc-worker.ts --bundle --platform=node --format=esm --outfile=dist/calc-worker.mjs --log-level=warning",
     "calc": "cross-env NODE_OPTIONS=--use-system-ca tsx scripts/calc.ts",
-    "test": "cross-env NODE_OPTIONS=--use-system-ca vitest run"
+    "test": "cross-env NODE_OPTIONS=--use-system-ca vitest run",
+    "test:e2e": "cross-env NODE_OPTIONS=--use-system-ca playwright test",
+    "e2e:dev-server": "cross-env NODE_OPTIONS=--use-system-ca tsx e2e/start-dev-server.ts"
   },
   "dependencies": {
+    "@tabler/icons-webfont": "3.19.0",
+    "leaflet": "1.9.4",
     "next": "^16.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/leaflet": "^1.9.23",
     "@types/node": "^22.20.7",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "cross-env": "^10.1.0",
+    "esbuild": "^0.28.2",
     "fast-check": "^4.11.0",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",

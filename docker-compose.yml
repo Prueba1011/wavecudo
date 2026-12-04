@@ -1,0 +1,22 @@
+# Runs the same image locally or on a VPS: docker compose up --build
+# Settings come from the shell or from a .env file next to this one (not committed). Names are listed in .env.example.
+services:
+  wavecudo:
+    build: .
+    image: wavecudo
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      DATA_DIR: /data
+      TEAM_KEY: ${TEAM_KEY:-}
+      FIRECRAWL_API_KEY: ${FIRECRAWL_API_KEY:-}
+      FIRECRAWL_MONTHLY_CAP: ${FIRECRAWL_MONTHLY_CAP:-900}
+      MODEL_REQUESTED_AREAS: ${MODEL_REQUESTED_AREAS:-true}
+      # true when a reverse proxy (it must send x-forwarded-for) sits in front, as it should on a VPS with HTTPS
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+    volumes:
+      - wavecudo-data:/data
+
+volumes:
+  wavecudo-data:
