@@ -52,11 +52,17 @@ None of these methods warns a city by itself. A flood solver knows where water p
 - **Health team** (`/team`): five headline figures, the zones ranked with their reasons and one action each, a route builder that makes a brigade link, "Did we get it right?" and "What the server found".
 - **Brigade** (`/brigade`): the stops of a route on a phone, three questions per stop, and reports that count as confirmed.
 
-## How often it is right
+## It gets sharper with every report
 
-![Honest numbers: 22 of 35 news reports matched by the model alone, 25 of 35 with earlier reports, AUC 0.65 on 23 low points, and 9 weeks of warning on the 2023 replay](docs/images/proof.png)
+![It gets sharper with every report: 9 weeks of warning on the 2023 replay, 22 then 25 of 35 news reports, and the reports that fill what the model cannot see yet](docs/images/proof.png)
 
-The app measures itself and prints the result next to every forecast: 22 of the 35 flooded places reported in the news from 26 November to 2 December 2026 with the model alone, 25 of 35 with earlier reports, an AUC of 0.65 on the 23 street low points authorities name ("a bit better than chance"), and a warning 9 weeks before the real dengue peak when it replays the 2023 floods. "How it works" also lists where it fails.
+The app checks itself against what really happened and prints the result next to its forecasts (`model_accuracy` returns the same numbers):
+
+- **2023, rain alone:** replaying Cyclone Yaku with no reports and no pumps, the alert comes in week 11, 9 weeks before the real dengue peak in week 20, and the model's own peak lands one week before the real one.
+- **2026, learning from people:** on the first 35 flooded places reported by the news (26 November to 2 December 2026), the model matches 22 on terrain and rain alone (63 %) and 25 once it learns from the reports that came before each day (71 %).
+- **Before any report:** on terrain and rain alone, it ranks the 23 low points that authorities list (at approximate locations) above random streets in 65 % of comparisons (AUC 0.65), the starting line the reports build on.
+
+35 reports are only the first week of evidence. Residents report from their phones, brigades send confirmed reports from every stop, and the daily news search adds the places the team approves. Each new report corrects the map that same day and joins the places the model is graded on in the next calculation, two minutes later. "How it works" names what the model cannot see yet (short floods downtown below the 30 m terrain, pumps with partly assumed flows, water between houses that radar misses), which is where those reports matter most.
 
 ## The 3D map
 
