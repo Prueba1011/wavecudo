@@ -36,6 +36,16 @@ Specs 1 to 4 are done (spec 3 and 4 only matter for the shared frame). Commit af
   - Protocol, tools and Playwright scenarios of requirement 7, with the Nominatim stub.
   - Check: `npm test` and `npm run test:e2e` pass.
   - _Requirements: 7.1 to 7.4_
+  - [ ] 7.1 Property test for Property 1: results are mirrored. _Validates: Requirements 1.6_
+  - [ ] 7.2 Property test for Property 2: tools are read-only and described in English. _Validates: Requirements 1.5, 1.7_
+  - [ ] 7.3 Property test for Property 3: answers keep their shape across languages. _Validates: Requirements 3.1, 4.1 to 4.6_
+  - [ ] 7.4 Property test for Property 4: forecasts carry their reliability. _Validates: Requirements 4.8_
+  - [ ] 7.5 Property test for Property 5: ranges are enforced. _Validates: Requirements 3.3, 4.2 to 4.4, 4.9_
+  - [ ] 7.6 Property test for Property 6: zones resolve the same way. _Validates: Requirements 4.1, 3.2_
+  - [ ] 7.7 Property test for Property 7: lists come in their stated order. _Validates: Requirements 4.3, 4.4_
+  - [ ] 7.8 Property test for Property 8: the district filter ignores case and accents. _Validates: Requirements 4.2_
+  - [ ] 7.9 Property test for Property 9: the HTTP envelope rules hold. _Validates: Requirements 2.3 to 2.5_
+  - [ ] 7.10 Property test for Property 10: a batch answers like its parts. _Validates: Requirements 2.7_
 
 - [ ] 8. Hand over
   - Run `data-auditor`; fix findings or list them.

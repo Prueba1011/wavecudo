@@ -46,6 +46,19 @@ Specs 1 to 5 are done. Commit after each numbered task. Never call Firecrawl liv
   - Harness with the two stubs, the fixtures, the news and block tests, the Playwright scenarios of requirement 13.
   - Check: `npm test` and `npm run test:e2e` pass; block cropping tests skip with a message when the mosaic is missing.
   - _Requirements: 13.1 to 13.3_
+  - [ ] 9.1 Property test for Property 1: blocks tile the city. _Validates: Requirements 8.1, 12.1, 12.2_
+  - [ ] 9.2 Property test for Property 2: requesting a block is idempotent. _Validates: Requirements 9.1_
+  - [ ] 9.3 Property test for Property 3: the mosaic bounds the requests. _Validates: Requirements 9.2_
+  - [ ] 9.4 Property test for Property 4: request limits hold. _Validates: Requirements 9.3_
+  - [ ] 9.5 Property test for Property 5: an article is read once. _Validates: Requirements 1.4, 1.8_
+  - [ ] 9.6 Property test for Property 6: a run respects its limits and counts its credits. _Validates: Requirements 1.6, 2.1, 2.2_
+  - [ ] 9.7 Property test for Property 7: the article filter. _Validates: Requirements 1.5_
+  - [ ] 9.8 Property test for Property 8: the quote rule. _Validates: Requirements 4.1_
+  - [ ] 9.9 Property test for Property 9: location marks go to unlocated candidates only. _Validates: Requirements 4.2_
+  - [ ] 9.10 Property test for Property 10: abbreviations expand once. _Validates: Requirements 3.1_
+  - [ ] 9.11 Property test for Property 11: review keeps one report per approved candidate. _Validates: Requirements 5.2, 5.4 to 5.6_
+  - [ ] 9.12 Property test for Property 12: decisions survive the merge. _Validates: Requirements 1.9_
+  - [ ] 9.13 Property test for Property 13: marked candidates come last. _Validates: Requirements 7.1_
 
 - [ ] 10. The live search and final documents
   - Ask the user for permission to run one live search. If yes, run it once with `FIRECRAWL_LIVE_TEST=1` in the command, with `qdr:d`, and report counts and credits used (never the key or full articles). If no, say it was skipped.

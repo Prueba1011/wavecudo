@@ -72,3 +72,37 @@ These are our choices where the brief lists content without names. Confirm in re
 - **Tool tests** (`tests/mcp/tools.test.ts`): each tool over both transports, with a summary produced once by the calculation on the pinned day, in both languages, valid and invalid parameters, a place in the summary and a place through a Nominatim stub (`NOMINATIM_URL`).
 - **Playwright** for `/agents`.
 - A test checks that no tool answer contains a literal of the expected numbers unless it equals the summary's value (guards against hard-coded text).
+
+## Correctness properties
+
+Each property holds for every input the generators produce. Each one is tested with fast-check against the public interfaces (the tools over stdio and HTTP, the HTTP endpoint), on the summary of the pinned day. The test names start with the property number.
+
+**Property 1: results are mirrored.** For any valid call to any of the six tools, `content[0].text` parses to an object equal to `structuredContent`.
+_Validates: Requirements 1.6_
+
+**Property 2: tools are read-only and described in English.** For any `idioma` and any tool in `tools/list`, the read-only annotation is set and the tool description and every input field description are English text.
+_Validates: Requirements 1.5, 1.7_
+
+**Property 3: answers keep their shape across languages.** For any tool and valid parameters, the answers with `idioma` `es` and `en` have the same keys and the same numbers; only the text fields change language.
+_Validates: Requirements 3.1, 4.1 to 4.6_
+
+**Property 4: forecasts carry their reliability.** For any valid call to `zone_forecast`, `weekly_priorities` or `places_at_risk`, the answer holds the summary's date and a confidence sentence with the summary's hit counts.
+_Validates: Requirements 4.8_
+
+**Property 5: ranges are enforced.** For any `limit` or `days` outside its range, or any unknown parameter name, the answer is "Error: …" with `isError`. For any value inside its range, the answer is a normal result and its list has at most `limit` items (`recent_reports` at most 20).
+_Validates: Requirements 3.3, 4.2 to 4.4, 4.9_
+
+**Property 6: zones resolve the same way.** For any zone code A1 to H8 written in any mix of upper and lower case, `zone_forecast` answers that zone in upper case. For any point inside a zone's bounds it answers that zone, and for any point outside the block it answers `{error}` with `isError`.
+_Validates: Requirements 4.1, 3.2_
+
+**Property 7: lists come in their stated order.** For any parameters, `places_at_risk` lists places by people, most first, and `recent_reports` lists reports newest first, all dated within the asked number of days.
+_Validates: Requirements 4.3, 4.4_
+
+**Property 8: the district filter ignores case and accents.** For any district name of the summary written with any case and with or without accents, `weekly_priorities` returns only zones of that district.
+_Validates: Requirements 4.2_
+
+**Property 9: the HTTP envelope rules hold.** For any body over 20,000 bytes the endpoint answers 400 with a parse error, for any foreign Origin host 403, and for any GET 405.
+_Validates: Requirements 2.3 to 2.5_
+
+**Property 10: a batch answers like its parts.** For any list of valid requests, sending them as one batch gives, matched by id, the same results as sending them one by one.
+_Validates: Requirements 2.7_

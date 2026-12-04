@@ -3,7 +3,7 @@
     "hooks": [
         {
             "name": "Behavior tests",
-            "description": "After app source in src/ is saved: run the fast part of the suite (npm test), skipped when the code is unchanged since the last run; after 3 failures in a row it reports the failure for a person to look at.",
+            "description": "After app source in src/ is saved: run the fast part of the suite (npm test), skipped when the code is unchanged since the last run; after 3 failures in a row it reports the failure for a person to look at. Off during development so heavy tests run only when asked; run them by hand at the end of each spec.",
             "trigger": "PostFileSave",
             "matcher": "(^|[\\\\/])src[\\\\/].*\\.(ts|tsx)$",
             "action": {

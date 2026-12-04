@@ -23,6 +23,8 @@ export interface RadarPass {
   /** The flood extent files of the pass: the block may lie across more than one tile. */
   hrefs: string[];
 }
+export type RadarFailure = "catalog" | "none" | "read";
+
 export class RadarError extends Error {
   constructor(
     readonly reason: RadarFailure,

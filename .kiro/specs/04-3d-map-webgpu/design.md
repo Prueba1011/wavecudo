@@ -92,3 +92,22 @@ The 2 mm limit and the two equality conditions are fixed by the user. They are n
 ## Testing strategy
 
 Playwright with `phone` and `desktop` projects, plus a `webgpu` project that launches Chromium with the flags for WebGPU and is skipped without an adapter. Tiles and the STAC catalog are stubbed with `page.route`. The CPU scenarios run in the standard projects. A numbers check compares the browser's today values with the summary through the side panel text.
+
+## Correctness properties
+
+Each property holds for every input the generators produce. The GPU ones run in the browser with WebGPU through the page's `?test` mode and are skipped, with a message, when there is no GPU adapter; each case simulates a whole season, so they use few cases (3). The test names start with the property number.
+
+**Property 1: the GPU engine gives the CPU result.** For any set of reports drawn from the seed reports (any subset, any order), both engines on the same season give a largest end-of-day depth difference of 2 mm or less, the same level for every zone, and the same hit counts.
+_Validates: Requirements 3.3, 3.6_
+
+**Property 2: the GPU keeps the mass balance.** For any such set of reports, the worst daily balance error of the GPU engine stays below 0.1 % and every depth stays at 0 or above.
+_Validates: Requirements 3.5_
+
+**Property 3: the browser chain matches the server.** In Now mode, for any engine, today's hectares with water and zones with many mosquitoes match the summary within 1 %, and the hit counts match within the tolerance of spec 1.
+_Validates: Requirements 4.3, 4.4_
+
+**Property 4: water is drawn only where there is water.** For any simulated day, the water layer has zero opacity on river cells and on cells under 2 cm, and elsewhere its opacity is `min(0.62, 0.22 + depth_m/0.6) × 0.9`, times 0.55 during the second wave.
+_Validates: Requirements 5.3_
+
+**Property 5: the side panel follows the slider.** For any day in the timeline, the hectares with water, the days of the longest puddle and the zones with many mosquitoes in the side panel equal the simulation's values for that day, and `?day=` with that date opens the same day.
+_Validates: Requirements 7.5, 8.1_

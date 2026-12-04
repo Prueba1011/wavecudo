@@ -91,3 +91,46 @@ Each mark has a code, and `es` and `en` texts built from its values (distance, d
 - News fixtures: one article per mark (outside the area, other city, other district, vague, not in the text, quote not literal, from a video, not on the map, already in the reports) plus one clean article.
 - Block tests use the real mosaic when `assets/dem/` has it (it is 19.6 MB and gitignored, so tests skip block cropping with a message when it is missing, and the README says to download it). Use the stored mosaic to check bounds of `b1_0` against the formula and that the crop of `b0_0` equals `relieve-fabdem.json` within rounding. This also validates the cell size choice.
 - The live test is a manual step after the user agrees, outside `npm test`.
+
+## Correctness properties
+
+Each property holds for every input the generators produce. Each one is tested with fast-check against the public interfaces (the routes, the calculation command, the search run with the Firecrawl and Nominatim stubs). Pure rules (geometry, marks, abbreviations) are reached through the routes or the search run. The test names start with the property number.
+
+**Property 1: blocks tile the city.** For any block offsets (east, south) inside the mosaic, the bounds follow the pixel formula, every point inside the bounds belongs to that block id, and neighboring blocks share their edges with no gap and no overlap.
+_Validates: Requirements 8.1, 12.1, 12.2_
+
+**Property 2: requesting a block is idempotent.** For any point inside an already registered block, `POST /api/areas` answers that block and the registry keeps the same number of blocks.
+_Validates: Requirements 9.1_
+
+**Property 3: the mosaic bounds the requests.** For any point outside the terrain mosaic the request is refused with a plain message, and for any point inside it the request is accepted while the limits allow it.
+_Validates: Requirements 9.2_
+
+**Property 4: request limits hold.** For any sequence of requests from any set of addresses, at most 5 are accepted per address in 10 minutes and at most 20 blocks wait at once.
+_Validates: Requirements 9.3_
+
+**Property 5: an article is read once.** For any sequence of stubbed search answers across runs, each article URL is read at most once, a failed read still counts as seen, and the seen list keeps at most 2,000 URLs.
+_Validates: Requirements 1.4, 1.8_
+
+**Property 6: a run respects its limits and counts its credits.** For any stubbed search answers and any monthly cap, a run reads at most 4 articles, starts no read when 5 more credits would pass the cap, and adds to the month exactly the sum of each call's `creditsUsed`, or its estimate when that field is missing.
+_Validates: Requirements 1.6, 2.1, 2.2_
+
+**Property 7: the article filter.** For any title and summary, an article is kept exactly when they name Piura, Castilla or Veintiséis de Octubre and a water word from the list.
+_Validates: Requirements 1.5_
+
+**Property 8: the quote rule.** For any quote and article text, "quote not literal" is given exactly when the quote has at least 3 consecutive word pairs and fewer than 60 % of them are in the text.
+_Validates: Requirements 4.1_
+
+**Property 9: location marks go to unlocated candidates only.** For any candidate, "outside the area", "other city" and "not on the map" appear only when it stayed unlocated and carries neither "other district" nor "vague".
+_Validates: Requirements 4.2_
+
+**Property 10: abbreviations expand once.** For any place name, writing "Av.", "Jr.", "Ca.", "Urb." and "AA.HH." in full gives the same result when applied again.
+_Validates: Requirements 3.1_
+
+**Property 11: review keeps one report per approved candidate.** For any sequence of approve, hide and undo actions on a candidate, the reports file holds exactly one report from it while it is approved and none otherwise; a second approval in a row is refused; undo always returns it to pending.
+_Validates: Requirements 5.2, 5.4 to 5.6_
+
+**Property 12: decisions survive the merge.** For any decision the team makes while a search runs, the candidate keeps that decision after the search merges its results.
+_Validates: Requirements 1.9_
+
+**Property 13: marked candidates come last.** For any set of candidates, the news list shows every unmarked candidate before every marked one.
+_Validates: Requirements 7.1_
