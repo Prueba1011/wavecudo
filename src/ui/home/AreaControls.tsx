@@ -26,7 +26,7 @@ export function AreaLine({ summary, areas }: { summary: Summary; areas: AreaInfo
   const { t, lang } = useT();
   const modeled = areas.filter((a) => a.hasSummary);
   return (
-    <div className="area-controls">
+    <div className="area-controls" data-testid="area-line">
       {modeled.length >= 2 ? (
         <label className="small" data-testid="area-selector">
           {t("area.choose")}{" "}
@@ -40,7 +40,7 @@ export function AreaLine({ summary, areas }: { summary: Summary; areas: AreaInfo
           · {t("home.area.zones", { n: summary.grid.zoneCount })}
         </label>
       ) : (
-        <p className="small muted" data-testid="area-line">
+        <p className="small muted">
           {t("home.area", { name: summary.area.name[lang], n: summary.grid.zoneCount })}
         </p>
       )}

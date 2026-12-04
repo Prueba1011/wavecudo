@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { ensureBaseline, seedDataDir } from "../tests/helpers/baseline";
 import { ensureBuild, startServer } from "../tests/helpers/server";
+import { seedBlocksAndNews } from "./fixtures";
 
 export const E2E_PORT = 3101;
 
@@ -13,7 +14,13 @@ async function main(): Promise<void> {
   const baseline = await ensureBaseline();
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "wavecudo-e2e-"));
   seedDataDir(baseline, dataDir);
-  const server = await startServer({ dataDir, port: E2E_PORT });
+  seedBlocksAndNews(dataDir);
+  // the news search is on, pointed to an address where nothing answers: the scenarios only read the candidates and the confirmations
+  const server = await startServer({
+    dataDir,
+    port: E2E_PORT,
+    env: { FIRECRAWL_API_KEY: "e2e-key", FIRECRAWL_API_URL: "http://127.0.0.1:9", MODEL_REQUESTED_AREAS: "false" },
+  });
   console.log(`e2e server ready at ${server.url} with ${dataDir}`);
   const stop = async (): Promise<void> => {
     await server.stop();
