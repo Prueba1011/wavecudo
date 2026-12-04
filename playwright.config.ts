@@ -19,8 +19,18 @@ export default defineConfig({
     locale: "es-PE",
   },
   projects: [
-    { name: "phone", use: { ...devices["Pixel 5"], viewport: { width: 375, height: 812 } } },
-    { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1366, height: 900 } } },
+    { name: "phone", testIgnore: /map3d-gpu/, use: { ...devices["Pixel 5"], viewport: { width: 375, height: 812 } } },
+    { name: "desktop", testIgnore: /map3d-gpu/, use: { ...devices["Desktop Chrome"], viewport: { width: 1366, height: 900 } } },
+    // A Chromium with WebGPU switched on, for the GPU-versus-CPU scenario. It is skipped, with a message, when the machine has no GPU adapter.
+    {
+      name: "webgpu",
+      testMatch: /map3d-gpu\.spec\.ts/,
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 1366, height: 900 },
+        launchOptions: { args: ["--enable-unsafe-webgpu", "--ignore-gpu-blocklist"] },
+      },
+    },
   ],
   webServer: {
     command: "node node_modules/tsx/dist/cli.mjs e2e/start-server.ts",

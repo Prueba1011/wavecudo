@@ -97,6 +97,15 @@ export class WaterEngine {
     }
   }
 
+  /** The terrain differences toward the 4 neighbors (east, west, south, north) of each cell, row-major unpadded, 4 per cell. The WebGPU engine reads the same table, so both start from the same mirrored terrain. */
+  flowDifferences(): Float32Array {
+    const table = new Float32Array(this.cells * 4);
+    for (let q = 0; q < this.cells; q++) {
+      const p = this.pIndex[q] * 4;
+      for (let k = 0; k < 4; k++) table[q * 4 + k] = this.dz[p + k];
+    }
+    return table;
+  }
   /** Sets the pump shares (meters per substep, per cell, row-major unpadded). Pass null for no pumps. */
   setPumpShares(shares: Float32Array | null): void {
     this.pumpP.fill(0);
