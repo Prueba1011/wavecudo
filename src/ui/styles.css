@@ -286,3 +286,25 @@ table.plain td { border-bottom: 1px solid var(--line); padding: .4rem; vertical-
 .card.flash { animation: m3d-flash 1.6s ease-out; }
 @keyframes m3d-flash { from { background: #fbd5e5; } to { background: var(--panel); } }
 @media (prefers-reduced-motion: reduce) { .card.flash { animation: none; outline: 3px solid var(--fuchsia); } }
+
+/* ---- AI agents */
+.agents-connection { margin: .75rem 0 .25rem; }
+.agents-chat { display: grid; gap: .75rem; }
+.agents-msg { padding: .75rem 1rem; border: 1.5px solid var(--ink); margin: 0; }
+.agents-user { background: var(--paper-2); justify-self: end; max-width: 85%; }
+.agents-assistant { background: var(--paper); }
+.agents-assistant p { margin: 0 0 .5rem; }
+.agents-calls code { font-size: .8rem; color: var(--muted); }
+.agents-tools { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+@media (min-width: 900px) {
+  .agents-tools { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: start; }
+  .agents-try { position: sticky; top: 72px; }
+}
+.agents-tool-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.agents-tool { display: grid; gap: .25rem; width: 100%; text-align: left; background: var(--panel); border: 1.5px solid var(--ink); padding: .75rem; font: inherit; color: inherit; cursor: pointer; }
+.agents-tool.active { outline: 3px solid var(--fuchsia); outline-offset: -3px; }
+.agents-tool-name { font-weight: 700; }
+.agents-input { width: 100%; font-family: var(--font-mono); font-size: .8rem; border: 1.5px solid var(--ink); padding: .5rem; background: var(--paper); color: var(--ink); margin-bottom: .5rem; }
+.agents-code { font-family: var(--font-mono); font-size: .78rem; background: var(--paper-2); border: 1px solid var(--line); padding: .5rem; overflow: auto; white-space: pre-wrap; word-break: break-word; max-height: 50vh; margin: .25rem 0 .75rem; }
+.agents-links { margin: 0 0 .5rem; padding-left: 1.1rem; }
+.agents-links a { font-family: var(--font-mono); font-size: .85rem; word-break: break-all; }
