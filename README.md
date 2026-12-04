@@ -11,12 +11,48 @@ The full specification is `BRIEF.md`. The build is split into six specs in `.kir
 
 - Spec 3 (health team and brigade): the Health team page (five figures, ranked priorities, route builder, "did we get it right?", what the server found) and the Brigade page.
 - Spec 4 (3D map): /map3d, with the water computed in the browser on the GPU (WebGPU) or on the CPU, the mosquito chain on top, a timeline, layers and the satellite radar.
+- Spec 5 (MCP server and AI agents page): six read-only MCP tools over stdio and Streamable HTTP, and /agents, a live client of them.
 
 ## The 3D map
 - /map3d runs the water for the whole weather record in your browser: 92 past days and 16 forecast days (Now), or 15 January to 30 June 2023 (the check against the 2023 floods). It uses WebGPU when the browser has it and a Web Worker on the CPU otherwise. The side panel says which one ran and for how long.
 - ?engine=cpu forces the CPU engine. ?day=YYYY-MM-DD opens that day. ?test runs both engines and compares them: the largest end-of-day depth difference (the limit is 2 mm), the zones whose level differs, the hit counts of each engine and the worst daily balance error (the limit is 0.1 %).
 - The GPU browser scenario (e2e/map3d-gpu.spec.ts) runs only with E2E_GPU=1, in a browser with a real GPU. The software WebGPU of the test browser needs about 25 minutes for it.
 - The satellite radar layer reads the Copernicus Global Flood Monitoring catalog (https://stac.eodc.eu/api/v1) from the browser, with geotiff.js. The flood files are Zstandard-compressed GeoTIFFs in the EQUI7 azimuthal equidistant projection, so the page uses zstd and proj4 to read them. When the catalog or a file cannot be read, the layer says so and the rest of the page works.
+
+## MCP server for AI assistants
+
+Wavecudo is also a read-only MCP server, so an AI assistant can ask the same questions the health team asks. It has six tools, and each one takes `area` (block id, default `b0_0`) and `idioma` (`es` by default, or `en`):
+
+| Tool | What it answers |
+|---|---|
+| `zone_forecast` | One zone by code (`C4`), by point (`lat`, `lon`) or by place name: water, mosquito level for the next 2 weeks, priority rank, reasons and action |
+| `weekly_priorities` | The zones to attend first (`limit` 1 to 20, `district`) |
+| `places_at_risk` | Schools, health centers, universities and markets with water or mosquitoes nearby (`type`, `zone`, `limit` 1 to 50) |
+| `recent_reports` | Reports with their status (`zone`, `days` 1 to 30, `type`) |
+| `model_accuracy` | Hit counts, AUC, the 2023 check, where the model fails |
+| `sources` | Where each piece of data comes from and its license |
+
+Forecast answers always carry the date and a sentence with the model's hit counts. The tools read only the daily summary.
+
+**Over stdio** (Kiro, Cursor or any MCP client). Run `npm run build` once, then add this to the assistant's MCP settings, with the real path of your folder:
+
+```json
+{ "mcpServers": { "wavecudo": { "command": "node", "args": ["/path/to/wavecudo/dist/mcp/stdio.js"] } } }
+```
+
+- Kiro: `.kiro/settings/mcp.json` already has a `wavecudo` entry that runs `npm run --silent mcp`.
+- Cursor: `.cursor/mcp.json`.
+
+The entry reads the summary from `DATA_DIR`, or from `data/runtime/` of the project folder when `DATA_DIR` is not set, so the web server does not need to run. In the Docker image the file is `/app/dist/mcp/stdio.js` and `DATA_DIR` is `/data`: `docker compose exec -T wavecudo node dist/mcp/stdio.js`.
+
+**Over HTTP** (remote connectors). Streamable HTTP, stateless, JSON responses, at `POST /api/agents` and `POST /mcp`. A sample call:
+
+```
+curl -s https://your-host/api/agents -H "content-type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"weekly_priorities","arguments":{"limit":3,"idioma":"en"}}}'
+```
+
+At most 120 requests per address every 10 minutes. The page `/agents` is a live client of this endpoint, with a "Try" panel.
 
 ## Requirements
 
