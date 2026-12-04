@@ -14,6 +14,7 @@ export const FAR_AWAY = { lat: -5.12, lon: -80.55 };
 
 export async function stubOutside(page: Page): Promise<void> {
   await page.route(/tile\.openstreetmap\.org/, (route) => route.fulfill({ status: 200, contentType: "image/png", body: TILE }));
+  await page.route(/arcgisonline\.com/, (route) => route.fulfill({ status: 200, contentType: "image/png", headers: { "access-control-allow-origin": "*" }, body: TILE }));
   await page.route(/nominatim\.openstreetmap\.org\/search/, (route) =>
     route.fulfill({
       status: 200,

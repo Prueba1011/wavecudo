@@ -54,6 +54,8 @@ export interface SceneProps {
   /** Called once the first frame is drawn, and with the failure when the scene cannot start. */
   onReady?: () => void;
   onFail?: (message: string) => void;
+  /** The flood extent read from the satellite radar (1 where water), or null. */
+  radar?: { width: number; height: number; data: Uint8Array } | null;
   /** The camera goes back to its starting view when this number changes. */
   resetView: number;
 }

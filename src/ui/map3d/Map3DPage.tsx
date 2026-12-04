@@ -110,7 +110,7 @@ export function Map3DPage({ search }: { search: Record<string, string> }) {
   }, [mode, now, replay, series]);
 
   return (
-    <div className="m3d" data-testid="map3d-page" data-mode={mode} data-engine={sim.engine?.engine.kind ?? ""} data-state={state.phase}>
+    <div className="m3d" data-testid="map3d-page" data-mode={mode} data-engine={sim.engine?.engine.kind ?? ""} data-state={state.phase} data-layers={[...Object.entries(layers).filter(([, on]) => on).map(([id]) => id), ...(mode === "now" ? ["pins"] : [])].join(",")}>
       <div className="m3d-bar">
         <h1 className="m3d-title">{t("map3d.title")}</h1>
         <div className="m3d-modes" role="group" aria-label={t("map3d.mode")}>

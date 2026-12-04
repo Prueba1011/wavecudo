@@ -119,3 +119,48 @@ test("the page works in Spanish and keeps the console clean", async ({ page }) =
   await expect(page.getByTestId("side-balance")).toContainText("Balance del agua");
   expect(errors).toEqual([]);
 });
+test("the scene draws water only where it is 2 cm deep, with the second wave later, and the layers start as the brief says", async ({ page, request }) => {
+  const summary = await loadSummary(request);
+  const errors = watchErrors(page);
+  await openMap(page);
+  const scene = page.getByTestId("scene");
+  await expect(scene.locator("canvas")).toBeVisible();
+  // default layers: streets, zones and pumps, and the pins of the reports
+  await expect(scene).toHaveAttribute("data-layers", "streets,zones,pumps,pins");
+  await expect(scene).toHaveAttribute("data-streets", /^[1-9]\d*\/\d+$/);
+  // water cells follow the day: the same hectares as the side panel (a cell is 2 cm of water or more, never the river)
+  const cellHa = (summary.grid.cellMeters[0] * summary.grid.cellMeters[1]) / 10_000;
+  const cells = Number(await scene.getAttribute("data-water-cells"));
+  const shown = number(await page.getByTestId("fig-water").textContent());
+  expect(Math.abs(cells * cellHa - shown)).toBeLessThanOrEqual(0.06);
+  // the first wave: no hatching and no particles
+  await page.getByTestId("day-slider").fill("0");
+  await expect(scene).toHaveAttribute("data-second-wave", "no");
+  await expect(scene).toHaveAttribute("data-hatch-cells", "0");
+  await expect(scene).toHaveAttribute("data-particles", "0");
+  // the second wave: hatching and 1,400 particles, with the water at 0.55 of its opacity
+  const slider = page.getByTestId("day-slider");
+  const last = Number(await slider.getAttribute("max"));
+  await slider.fill(String(last - 8));
+  await expect(scene).toHaveAttribute("data-second-wave", "yes");
+  expect(Number(await scene.getAttribute("data-hatch-cells"))).toBeGreaterThan(0);
+  await expect(scene).toHaveAttribute("data-particles", "1400");
+  expect(errors).toEqual([]);
+});
+
+test("the layers panel turns layers on and off, and the legend uses the colors of the map", async ({ page }) => {
+  await openMap(page);
+  // the state of the panel is on the page element, so this check does not depend on the 3D scene being drawn
+  const root = page.getByTestId("map3d-page");
+  await expect(root).toHaveAttribute("data-layers", "streets,zones,pumps,pins");
+  await page.getByTestId("layer-flooding").check();
+  await page.getByTestId("layer-dengue").check();
+  await expect(root).toHaveAttribute("data-layers", /flooding/);
+  await expect(root).toHaveAttribute("data-layers", /dengue/);
+  await page.getByTestId("layer-streets").uncheck();
+  await expect(root).not.toHaveAttribute("data-layers", /streets/);
+  await page.getByTestId("legend-panel").locator("summary").click();
+  const colors = await page.getByTestId("legend-row").evaluateAll((rows) => rows.map((r) => r.getAttribute("data-color")));
+  // water, mosquito, pumps, press and markets, and the dengue border, as the night palette fixes them
+  expect(colors).toEqual(expect.arrayContaining(["#36d1ff", "#ff3d8d", "#50e68c", "#ffb347", "#c2362b"]));
+});
