@@ -4,12 +4,12 @@ import { limaDate } from "../model/calendar";
 
 /** Folder for runtime data. Relative paths count from the folder the process runs in. */
 export function dataDir(): string {
-  return path.resolve(process.env.DATA_DIR?.trim() || "data/runtime");
+  return path.resolve(/*turbopackIgnore: true*/ process.env.DATA_DIR?.trim() || "data/runtime");
 }
 
 /** The read-only assets folder (sourced data and the terrain mosaic). */
 export function assetsDir(): string {
-  return path.resolve("assets");
+  return path.resolve(/*turbopackIgnore: true*/ "assets");
 }
 
 /** Today's Lima date. Tests pin it with WAVECUDO_TODAY (a YYYY-MM-DD date). */
