@@ -105,6 +105,16 @@ describe("the daily summary", () => {
     }
   });
 
+  it("writes place names in title case and keeps SENATI, UTP, UNP and UDEP in capitals", () => {
+    const names = s.zones.flatMap((z) => z.exposedPlaces.map((p) => p.name));
+    expect(names.some((n) => /SENATI/.test(n))).toBe(true);
+    for (const n of names) {
+      expect(n).not.toMatch(/\b(Senati|Utp|Unp|Udep)\b/);
+      // a name in capitals is only a school number or one of the acronyms; every other name is in title case
+      if (n === n.toUpperCase()) expect(n).toMatch(/^(\d+|SENATI|UTP|UNP|UDEP)$/);
+    }
+  });
+
   it("lists the 8 pumps, with the assumed flows marked", () => {
     expect(s.pumps).toHaveLength(8);
     expect(s.pumps.filter((p) => p.assumed).length).toBeGreaterThan(0);

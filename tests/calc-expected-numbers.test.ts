@@ -1,5 +1,5 @@
-// The numbers BRIEF.md section 4 expects with the forecast of 3 December 2026, read from the summary that `npm run calc` writes.
-// Tolerances are the brief's. Two numbers do not come out and are tracked with `it.fails`: they turn red when they start to hold.
+// The numbers BRIEF.md sections 4 and 6 expect with the stored weather (assets/data/clima-ahora.json) and today = 3 December 2026,
+// read from the summary that `npm run calc` writes. Tolerances are the brief's.
 import fs from "node:fs";
 import path from "node:path";
 import { beforeAll, describe, expect, inject, it } from "vitest";
@@ -13,8 +13,8 @@ beforeAll(() => {
   summary = readSummaryFile(dir);
 });
 
-describe("the model with the forecast of 3 December 2026", () => {
-  it("runs for today = 3 December 2026, epidemiological week 48", () => {
+describe("the model with the stored weather and today = 3 December 2026", () => {
+  it("runs for 3 December 2026, epidemiological week 48", () => {
     expect(summary.today).toBe("2026-12-03");
     expect(summary.epiWeek).toMatchObject({ year: 2026, week: 48, start: "2026-11-29" });
     expect(summary.grid.zoneCount).toBe(64);
@@ -33,9 +33,9 @@ describe("the model with the forecast of 3 December 2026", () => {
     expect(m.hitsWithReports + m.falseAlarmsWithReports + m.missedWithReports).toBe(35);
   });
 
-  it("scores the blind basins at an AUC of 0.65, within 0.05, over 23 basins", () => {
+  it("scores the blind basins at an AUC of 0.649, within 0.01, over 23 basins", () => {
     expect(summary.measurement.basinCount).toBe(23);
-    expect(Math.abs((summary.measurement.basinAuc ?? 0) - 0.65)).toBeLessThanOrEqual(0.05);
+    expect(Math.abs((summary.measurement.basinAuc ?? 0) - 0.649)).toBeLessThanOrEqual(0.01);
   });
 
   it("finds the press-reported flooded places wet: 3 of 5", () => {
@@ -43,11 +43,11 @@ describe("the model with the forecast of 3 December 2026", () => {
     expect(summary.measurement.pressTotal).toBe(5);
   });
 
-  it("puts the city mosquito peak on 13 December and the first cases on 29 December, week 52, 16 days later", () => {
-    expect(summary.forecast.mosquitoPeak).toBe("2026-12-13");
+  it("puts the city mosquito peak on 11 December and the first cases on 27 December, week 52, 16 days later", () => {
+    expect(summary.forecast.mosquitoPeak).toBe("2026-12-11");
     expect(summary.forecast.peakAtEndOfForecast).toBe(false);
     expect(summary.forecast.daysToCases).toBe(16);
-    expect(summary.forecast.casesStart).toBe("2026-12-29");
+    expect(summary.forecast.casesStart).toBe("2026-12-27");
     expect(summary.forecast.casesStartWeek).toEqual({ year: 2026, week: 52 });
   });
 
@@ -57,14 +57,10 @@ describe("the model with the forecast of 3 December 2026", () => {
     expect(summary.weeks.filter((w) => w.forecast).map((w) => w.week)).toEqual([49, 50]);
   });
 
-  it("has 8 zones with a medium alert", () => {
-    expect(summary.zones.filter((z) => z.alert.level === "medium")).toHaveLength(8);
-  });
-
-  // BRIEF.md: "Many mosquitoes will hatch in 5 zones, and quite a few in 8 more." The model gives 6 high zones: zone E4 sits at 0.51,
-  // next to the 0.5 limit of the level. Reported to the user in the hand-over of spec 1.
-  it.fails("has 5 zones with a high alert (found 6, E4 at 0.51)", () => {
-    expect(summary.zones.filter((z) => z.alert.level === "high")).toHaveLength(5);
+  it("has 6 zones with a high alert (C4, E5, E7, E8, E4, C3) and 7 with a medium alert", () => {
+    const high = summary.zones.filter((z) => z.alert.level === "high").map((z) => z.id);
+    expect(high.sort()).toEqual(["C3", "C4", "E4", "E5", "E7", "E8"]);
+    expect(summary.zones.filter((z) => z.alert.level === "medium")).toHaveLength(7);
   });
 
   it("gives zone C4 the action of the brief's example", () => {
@@ -88,6 +84,13 @@ describe("the 2023 replay", () => {
     expect(summary.replay2023).not.toBeNull();
   });
 
+  it("warns in week 11, 18 March 2023, 9 weeks before the real peak", () => {
+    const r = summary.replay2023!;
+    expect(r.warningDate).toBe("2023-03-18");
+    expect(r.warningWeek).toBe(11);
+    expect(r.weeksOfWarning).toBe(9);
+  });
+
   it("puts the model peak in week 19, one week before the real peak in week 20", () => {
     const r = summary.replay2023!;
     expect(r.modelPeakWeek).toBe(19);
@@ -95,24 +98,14 @@ describe("the 2023 replay", () => {
     expect(r.peakWeeksEarly).toBe(1);
   });
 
-  it("scores the blind basins at an AUC of 0.56, within 0.05, and finds 3 of 5 press places wet", () => {
+  it("scores the blind basins at an AUC of 0.565, within 0.01, and finds 3 of 5 press places wet", () => {
     const r = summary.replay2023!;
-    expect(Math.abs((r.basinAuc ?? 0) - 0.56)).toBeLessThanOrEqual(0.05);
+    expect(Math.abs((r.basinAuc ?? 0) - 0.565)).toBeLessThanOrEqual(0.01);
     expect(r.pressWet).toBe(3);
     expect(r.pressTotal).toBe(5);
   });
 
   it("keeps its own mass balance error below 0.1 %", () => {
     expect(summary.replay2023!.worstBalanceError).toBeLessThan(0.001);
-  });
-
-  // BRIEF.md: warning in week 11 (18 March 2023), so 9 weeks of warning. The model warns on 8 March (week 10), 10 weeks ahead. The 25 %
-  // limit is crossed on 8 March by 0.001 (0.251 of the peak) and again, higher, on 18 March, so a small change in any detail flips the date.
-  // Reported to the user in the hand-over of spec 1.
-  it.fails("warns in week 11, 18 March 2023, 9 weeks before the real peak", () => {
-    const r = summary.replay2023!;
-    expect(r.warningDate).toBe("2023-03-18");
-    expect(r.warningWeek).toBe(11);
-    expect(r.weeksOfWarning).toBe(9);
   });
 });

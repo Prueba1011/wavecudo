@@ -57,11 +57,16 @@ export function summaryBytes(dataDir: string): number {
   return fs.statSync(path.join(dataDir, "summary-b0_0.json")).size;
 }
 
-/** Copies the stored 2023 replay from one data folder to another, so a run does not redo it. */
-export function copyReplay(from: string, to: string): void {
-  fs.copyFileSync(path.join(from, "replay-2023.json"), path.join(to, "replay-2023.json"));
+/**
+ * Copies the stored 2023 replay from one data folder to another, so a run does not redo it. With `marker`, the copy carries that
+ * text as its `computedAt`, so a test can tell whether a later run read it or redid it.
+ */
+export function copyReplay(from: string, to: string, marker?: string): void {
+  const text = fs.readFileSync(path.join(from, "replay-2023.json"), "utf8");
+  const replay = JSON.parse(text) as Record<string, unknown>;
+  if (marker) replay.computedAt = marker;
+  fs.writeFileSync(path.join(to, "replay-2023.json"), JSON.stringify(replay));
 }
-
 export function writeReports(dataDir: string, reports: Report[]): void {
   fs.writeFileSync(path.join(dataDir, "reports.jsonl"), reports.map((r) => JSON.stringify(r)).join("\n") + "\n");
 }
