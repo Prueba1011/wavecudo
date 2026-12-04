@@ -1,0 +1,30 @@
+{
+  "name": "wavecudo",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Early-warning web app for dengue in Piura, Peru: water on the streets, mosquitoes, and what to do before the cases come.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "calc": "cross-env NODE_OPTIONS=--use-system-ca tsx scripts/calc.ts",
+    "test": "cross-env NODE_OPTIONS=--use-system-ca vitest run"
+  },
+  "dependencies": {
+    "next": "^16.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "cross-env": "^10.1.0",
+    "fast-check": "^4.11.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
