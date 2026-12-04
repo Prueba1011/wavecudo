@@ -75,7 +75,6 @@ describe("private files", () => {
     "/package.json",
     "/next.config.ts",
     "/assets/data/reports-seed.jsonl",
-    "/api/brigade-code",
   ];
 
   it.each(PRIVATE)("answers 404 for %s, also for HEAD", async (url) => {
@@ -84,6 +83,25 @@ describe("private files", () => {
     const body = await get.text();
     expect(body).not.toContain("must never be served");
     expect((await fetch(`${server.url}${url}`, { method: "HEAD" })).status).toBe(404);
+  });
+});
+
+describe("GET /api/brigade-code", () => {
+  it("answers only the team: 401 without the key, 403 with a wrong one, the code with the key and from the machine itself", async () => {
+    const code = fs.readFileSync(path.join(dataDir, ".brigade"), "utf8").trim();
+    expect((await fetch(`${server.url}/api/brigade-code`, { headers: REMOTE })).status).toBe(401);
+    expect((await fetch(`${server.url}/api/brigade-code`, { headers: { ...REMOTE, "x-team-key": "wrong" } })).status).toBe(403);
+    const withKey = await fetch(`${server.url}/api/brigade-code`, { headers: { ...REMOTE, "x-team-key": "test-team-key" } });
+    expect(withKey.status).toBe(200);
+    expect(await withKey.json()).toEqual({ code });
+    const local = await fetch(`${server.url}/api/brigade-code`);
+    expect(local.status).toBe(200);
+  });
+
+  it("does not put the code in the answer of a refused call", async () => {
+    const code = fs.readFileSync(path.join(dataDir, ".brigade"), "utf8").trim();
+    const refused = await fetch(`${server.url}/api/brigade-code`, { headers: REMOTE });
+    expect(await refused.text()).not.toContain(code);
   });
 });
 

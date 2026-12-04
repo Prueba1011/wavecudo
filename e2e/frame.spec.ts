@@ -92,8 +92,7 @@ test("the header shows the mark alone on Home, the role elsewhere, and a compact
   await expect(page.getByTestId("hand-switch")).toBeVisible();
 
   await openPage(page, "/team", "en");
-  await expect(page.getByRole("heading", { name: "This page is not available yet" })).toBeVisible();
-  await expect(page.locator(".nav").getByRole("link", { name: "Health team" })).toHaveCount(0);
+  await expect(page.locator(".site-header .role")).toHaveText("Health team");
 });
 
 test("how it works explains the chain, the limits and how often the model is right, from the summary", async ({ page, request }) => {
