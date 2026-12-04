@@ -126,7 +126,7 @@ p { margin: 0 0 .75rem; }
 .wave-col.cases .value { color: var(--amber); }
 .wave-col .sub { font-size: .8rem; color: var(--muted); display: block; }
 @media (max-width: 560px) { .waves { grid-template-columns: 1fr; } }
-.chart { width: 100%; height: auto; display: block; background: var(--panel); border: 1.5px solid var(--ink); }
+.chart { width: 100%; height: auto; max-height: 190px; display: block; background: var(--panel); border: 1.5px solid var(--ink); }
 .chart text { font-family: var(--font-mono); font-size: 9px; fill: var(--muted); }
 .chart-legend { display: flex; gap: 1rem; flex-wrap: wrap; font-family: var(--font-mono); font-size: .72rem; margin: .4rem 0 1rem; }
 .chart-legend i { display: inline-block; width: 18px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: .35rem; }

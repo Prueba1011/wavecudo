@@ -16,7 +16,8 @@ import { HAND_EVENT } from "./ReportBar";
 import { ChooseStep, ContainersStep, DepthStep, PhotoStep, WhenStep, dateOf, type Kind, type Mark, type PhotoValue, type WhenChoice } from "./steps";
 import { enqueue, sendReport, type ReportPayload } from "./report-queue";
 
-const ReportMap = dynamic(() => import("../maps/ReportMap").then((m) => m.ReportMap), { ssr: false });
+// the map's space is kept while its code loads, so the step never shows an empty frame
+const ReportMap = dynamic(() => import("../maps/ReportMap").then((m) => m.ReportMap), { ssr: false, loading: () => <div className="map tall" /> });
 
 const STEPS: Record<Kind, string[]> = {
   water: ["choose", "photo", "depth", "map", "when"],

@@ -11,7 +11,7 @@ export function TwoWavesChart({ summary, zone, mini }: { summary: Summary; zone?
   const { t, lang } = useT();
   const dates = summary.days.dates;
   const n = dates.length;
-  const H = mini ? 130 : 230;
+  const H = mini ? 90 : 150;
   const left = 8;
   const right = 8;
   const top = 12;
@@ -53,10 +53,10 @@ export function TwoWavesChart({ summary, zone, mini }: { summary: Summary; zone?
       <svg viewBox={`0 0 ${W} ${H}`} className="chart" role="img" aria-label={t("chart.aria")} data-testid={mini ? "mini-chart" : "two-waves-chart"}>
         <rect x={todayX} y={top} width={Math.max(0, x(n - 1) - todayX)} height={plotH} fill="#1d1a16" opacity="0.07" />
         {bars.map((b) => (
-          <rect key={b.key} x={b.x} y={top + plotH - b.height} width={b.width} height={b.height} fill="#e5277a" opacity="0.55" />
+          <rect key={b.key} x={b.x} y={top + plotH - b.height} width={b.width} height={b.height} fill="#e5277a" opacity="0.32" />
         ))}
         <path d={waterArea} fill="#0b5cd6" opacity="0.18" />
-        <path d={waterPath} fill="none" stroke="#0b5cd6" strokeWidth="2" />
+        <path d={waterPath} fill="none" stroke="#0b5cd6" strokeWidth="1.6" />
         <line x1={todayX} x2={todayX} y1={top} y2={top + plotH} stroke="#1d1a16" strokeWidth="1.5" strokeDasharray="2 3" />
         {casesInside ? <line x1={x(casesIndex)} x2={x(casesIndex)} y1={top} y2={top + plotH} stroke="#d9770f" strokeWidth="2" strokeDasharray="6 4" /> : null}
         <line x1={left} x2={W - right} y1={top + plotH} y2={top + plotH} stroke="#1d1a16" strokeWidth="1.5" />

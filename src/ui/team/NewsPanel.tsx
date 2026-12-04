@@ -8,7 +8,7 @@ import { useT } from "../i18n/provider";
 import { shortDate } from "../lib/format";
 import { teamFetch, type TeamAccess } from "../lib/team-fetch";
 
-const ReportMap = dynamic(() => import("../maps/ReportMap").then((m) => m.ReportMap), { ssr: false });
+const ReportMap = dynamic(() => import("../maps/ReportMap").then((m) => m.ReportMap), { ssr: false, loading: () => <div className="map tall" /> });
 
 interface Mark {
   code: string;

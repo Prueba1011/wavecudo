@@ -104,7 +104,13 @@ export function AddressSearch({ summary, onPick }: { summary: Summary; onPick: (
         <ul className="results" aria-label={t("search.results")} data-testid="search-results">
           {results.map((r) => (
             <li key={`${r.label}-${r.zone}`}>
-              <button type="button" onClick={() => onPick(r.zone)}>
+              <button
+                type="button"
+                onClick={() => {
+                  setResults(null);
+                  onPick(r.zone);
+                }}
+              >
                 <strong className="mono">{r.zone}</strong> · {r.label}
               </button>
             </li>

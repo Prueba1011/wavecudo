@@ -52,8 +52,10 @@ export function dateTime(iso: string, lang: Lang): string {
   }).format(d);
 }
 
+/** English: 1,213.5. Spanish: 1 213,5, as the fixed texts write numbers ("4,2 × 4,1 km", "100 000"). */
 export function formatNumber(value: number, lang: Lang, digits = 0): string {
-  return new Intl.NumberFormat(lang === "es" ? "es-PE" : "en-US", { maximumFractionDigits: digits, minimumFractionDigits: digits }).format(value);
+  const en = new Intl.NumberFormat("en-US", { maximumFractionDigits: digits, minimumFractionDigits: digits }).format(value);
+  return lang === "es" ? en.replace(/,/g, " ").replace(".", ",") : en;
 }
 
 /** Replaces {name} placeholders. */
