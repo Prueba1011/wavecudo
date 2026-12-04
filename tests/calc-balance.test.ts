@@ -45,13 +45,13 @@ describe("a calculation that fails", () => {
 });
 
 describe("the --area option", () => {
-  it("refuses another block with a plain message until blocks exist", async () => {
+  it("refuses a name that is not a block id, with a plain message (blocks themselves are tested in areas.test.ts)", async () => {
     const dir = makeDataDir("wavecudo-area-");
     try {
-      const result = await runCalc(dir, ["--area", "b1_0"]);
+      const result = await runCalc(dir, ["--area", "plaza"]);
       expect(result.code).not.toBe(0);
-      expect(result.stderr).toContain("bloque principal");
-      expect(fs.existsSync(path.join(dir, "summary-b1_0.json"))).toBe(false);
+      expect(result.stderr).toContain("Bloque no válido");
+      expect(fs.existsSync(path.join(dir, "summary-plaza.json"))).toBe(false);
     } finally {
       removeDir(dir);
     }

@@ -88,7 +88,11 @@ test("the reports of the zone show their status, the model's depth and the sourc
     if (wanted.some((r) => r.status === key)) await expect(items.filter({ hasText: status }).first()).toBeVisible();
   }
   await expect(page.getByTestId("reports-list")).toContainText("the model said");
-  await expect(page.getByTestId("reports-list").getByRole("link", { name: "source" }).first()).toHaveAttribute("href", /^https?:\/\//);
+  // other scenarios send reports without a link, so the source link is checked when one of the shown reports has it
+  const shown = summary.reports.filter((r) => r.zone === withReports.id).slice(0, 8);
+  if (shown.some((r) => r.sourceUrl)) {
+    await expect(page.getByTestId("reports-list").getByRole("link", { name: "source" }).first()).toHaveAttribute("href", /^https?:\/\//);
+  }
 });
 
 test("share copies the link", async ({ page, context }) => {

@@ -68,6 +68,8 @@ export function review(id: string, action: ReviewAction, point?: { lat: number; 
     const hadReport = c.reportId !== null;
     removeReport(c.reportId);
     Object.assign(c, { status: "pending", reportId: null, decidedAt: now });
+    // a point the team gave is part of the decision: undo forgets it when Nominatim had not located the place
+    if (c.locatedAs === null) Object.assign(c, { lat: null, lon: null });
     if (hadReport || list[i].status !== "pending") noteReport();
   }
   // read again just before writing, so a search that merged meanwhile is not lost

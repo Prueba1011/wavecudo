@@ -1,6 +1,7 @@
 // The 3D map on the CPU engine (works in any browser): it loads, plays, follows the slider, switches mode, opens a day and
 // simulates again when a report arrives. The GPU scenario is in map3d-gpu.spec.ts.
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import type { Summary } from "../src/model/types";
 import { loadSummary, openPage, stubOutside, watchErrors } from "./helpers";
 import { stubRadarDown } from "./radar-stub";
 
@@ -23,8 +24,28 @@ function number(text: string | null): number {
   return match ? Number(match[0].replace(/,/g, "")) : NaN;
 }
 
+/**
+ * The server's summary with the same reports the page reads. Other scenarios send reports, so when the summary is behind,
+ * this asks for a calculation (the test runs on the server machine, which counts as the team) and waits for it.
+ */
+async function currentSummary(request: APIRequestContext): Promise<Summary> {
+  const reports = (await (await request.get("/api/reports")).json()) as { reports: unknown[] };
+  let summary = await loadSummary(request);
+  if (summary.calculation.reportsTotal === reports.reports.length) return summary;
+  const asked = await request.post("/api/recalculate");
+  expect([202, 409]).toContain(asked.status());
+  await expect
+    .poll(async () => {
+      const status = (await (await request.get("/api/status")).json()) as { running: unknown };
+      summary = await loadSummary(request);
+      return !status.running && summary.calculation.reportsTotal === reports.reports.length;
+    }, { timeout: 200_000, intervals: [3000] })
+    .toBe(true);
+  return summary;
+}
+
 test("the page computes the water on the CPU and today's figures match the summary", async ({ page, request }) => {
-  const summary = await loadSummary(request);
+  const summary = await currentSummary(request);
   const errors = watchErrors(page);
   await openMap(page);
   await expect(page.getByTestId("engine-label")).toContainText("CPU");
