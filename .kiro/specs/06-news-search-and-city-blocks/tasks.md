@@ -61,7 +61,7 @@ Specs 1 to 5 are done. Commit after each numbered task. Never call Firecrawl liv
   - [x] 9.13 Property test for Property 13: marked candidates come last. _Validates: Requirements 7.1_
 
 - [x] 10. The live search and final documents
-  - Not done: the one live search waits for the user's permission (it spends Firecrawl credits). README, `.env.example` and `DATA-LICENSES.md` are updated.
+  - Live search run once on 4 December 2026, with the user's OK and `FIRECRAWL_LIVE_TEST=1`: 10 new articles, 3 read (one site answered 403), 10 candidates, 19 credits. It showed that general phrases such as "las calles de Piura" got "not on the map" instead of "vague"; the vague rule now covers them. README, `.env.example` and `DATA-LICENSES.md` are updated.
   - Ask the user for permission to run one live search. If yes, run it once with `FIRECRAWL_LIVE_TEST=1` in the command, with `qdr:d`, and report counts and credits used (never the key or full articles). If no, say it was skipped.
   - Finish `README.md`: running locally, deploying on a VPS with the volume and HTTPS, connecting an assistant to the MCP server, the environment variables, requesting blocks. Check `.env.example` lists every variable the code reads (including the test-only ones).
   - Check `DATA-LICENSES.md` covers every source used.

@@ -13,7 +13,8 @@ const VAGUE =
 const GENERIC = new Set([
   "avenida", "av", "calle", "jiron", "jr", "urbanizacion", "urb", "asentamiento", "humano", "aa", "hh", "zona", "sector", "centro", "del",
   "las", "los", "con", "piura", "castilla", "pasaje", "prolongacion", "etapa", "primera", "segunda", "tercera", "cruce", "esquina", "entre",
-  "cuadra", "altura",
+  "cuadra", "altura", "calles", "avenidas", "cuencas", "ciegas", "ciudad", "sectores", "varias", "principales", "veintiseis", "octubre",
+  "distrito", "barrios", "zonas",
 ]);
 const VIDEO_LINE = /^\s*\d{1,2}:\d{2}\s*\\?\s*$|\bvideo\b|ver video|youtube\.com|youtu\.be/i;
 
