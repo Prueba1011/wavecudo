@@ -1,0 +1,420 @@
+{
+ "type": "FeatureCollection",
+ "nota": "Cuencas ciegas de Piura nombradas en fuentes oficiales y de prensa (Defensoria 2023, El Tiempo 2023 y 2026, Municipalidad de Piura 2024 y 2026, veeduria de Castilla 2024, tesis UDEP). No existe una lista publica con coordenadas: las ubicaciones son aproximadas (geocodificadas con Nominatim de OpenStreetMap o por la interseccion de calles que da la fuente); el error puede ser de cientos de metros.",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "nombre": "El Chilcal",
+    "distrito": "Piura",
+    "confianza": "medium",
+    "ubicacion": "landmark",
+    "fuente": "https://www.defensoria.gob.pe/wp-content/uploads/2023/03/NP-196-2023-Atenci%C3%B3n-urgente-a-cuencas-ciegas-de-Piura.pdf | https://eltiempo.pe/local/piura-en-72-cuencas-ciegas-de-la-ciudad-no-habra-ninguna-inversion/ | https://www.gob.pe/institucion/defensoria/noticias/936896-piura-defensoria-del-pueblo-supervisa-trabajos-de-mitigacion-ante-lluvias-en-cuatro-cuencas-ciegas",
+    "aproximado": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -80.648,
+     -5.18952
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nombre": "Ignacio Merino (II etapa)",
+    "distrito": "Piura",
+    "confianza": "low-medium",
+    "ubicacion": "neighbourhood_centroid",
+    "fuente": "https://www.defensoria.gob.pe/wp-content/uploads/2023/03/NP-196-2023-Atenci%C3%B3n-urgente-a-cuencas-ciegas-de-Piura.pdf | https://eltiempo.pe/local/piura-en-72-cuencas-ciegas-de-la-ciudad-no-habra-ninguna-inversion/ | https://pirhua.udep.edu.pe/handle/11042/4093",
+    "aproximado": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -80.64123,
+     -5.17858
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nombre": "Ignacio Merino sub-basin 'Pequena' (next to Cementerio Metropolitano)",
+    "distrito": "Piura",
+    "confianza": "low-medium",
+    "ubicacion": "landmark_uncertain",
+    "fuente": "https://pirhua.udep.edu.pe/handle/11042/4093",
+    "aproximado": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -80.63867,
+     -5.18055
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nombre": "Ignacio Merino sub-basin 'Colegio Ignacio Merino'",
+    "distrito": "Piura",
+    "confianza": "medium",
+    "ubicacion": "landmark",
+    "fuente": "https://pirhua.udep.edu.pe/handle/11042/4093",
+    "aproximado": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -80.64359,
+     -5.1792
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nombre": "Avifap (Los Jardines de Avifap / Av. Aguilar Santisteban x Av. Las Azucenas)",
+    "distrito": "Piura",
+    "confianza": "medium",
+    "ubicacion": "street_intersection",
+    "fuente": "https://www.defensoria.gob.pe/wp-content/uploads/2023/03/NP-196-2023-Atenci%C3%B3n-urgente-a-cuencas-ciegas-de-Piura.pdf | https://eltiempo.pe/local/piura-en-72-cuencas-ciegas-de-la-ciudad-no-habra-ninguna-inversion/ | https://pirhua.udep.edu.pe/backend/api/core/bitstreams/2dc6e607-3e5e-4757-a3d0-1a0063419d7b/content",
+    "aproximado": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -80.64083,
+     -5.177
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nombre": "El Golf (Urb. El Golf)",
+    "distrito": "Piura",
+    "confianza": "low-medium",
+    "ubicacion": "neighbourhood_centroid",
+    "fuente": "https://www.defensoria.gob.pe/wp-content/uploads/2023/03/NP-196-2023-Atenci%C3%B3n-urgente-a-cuencas-ciegas-de-Piura.pdf | https://eltiempo.pe/local/piura-en-72-cuencas-ciegas-de-la-ciudad-no-habra-ninguna-inversion/ | https://www.gob.pe/institucion/munipiura/noticias/894381-instalan-geomembranas-geotextiles-sistema-de-lineas-de-impulsion-y-sares-en-las-siete-cuencas-de-piura",
+    "aproximado": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -80.626021,
+     -5.173072
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nombre": "Los Rosales (Urb. Los Rosales)",
+    "distrito": "Piura / Veintiseis de Octubre",
+    "confianza": "low-medium",
+    "ubicacion": "neighbourhood_centroid",
+    "fuente": "https://www.defensoria.gob.pe/wp-content/uploads/2023/03/NP-196-2023-Atenci%C3%B3n-urgente-a-cuencas-ciegas-de-Piura.pdf | https://eltiempo.pe/local/piura-en-72-cuencas-ciegas-de-la-ciudad-no-habra-ninguna-inversion/ | https://www.gob.pe/institucion/munipiura/noticias/894381-instalan-geomembranas-geotextiles-sistema-de-lineas-de-impulsion-y-sares-en-las-siete-cuencas-de-piura | https://www.gob.pe/institucion/defensoria/noticias/936896-piura-defensoria-del-pueblo-supervisa-trabajos-de-mitigacion-ante-lluvias-en-cuatro-cuencas-ciegas",
+    "aproximado": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -80.628954,
+     -5.170791
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nombre": "Plaza Tres Culturas",
+    "distrito": "Piura",
+    "confianza": "medium",
+    "ubicacion": "landmark",
+    "fuente": "https://eltiempo.pe/local/piura-en-72-cuencas-ciegas-de-la-ciudad-no-habra-ninguna-inversion/ | https://www.gob.pe/institucion/munipiura/noticias/894381-instalan-geomembranas-geotextiles-sistema-de-lineas-de-impulsion-y-sares-en-las-siete-cuencas-de-piura",
+    "aproximado": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -80.625929,
+     -5.198891
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nombre": "4 de Octubre",
+    "distrito": "Piura",
+    "confianza": "low-medium",
+    "ubicacion": "neighbourhood_centroid",
+    "fuente": "https://eltiempo.pe/local/piura-en-72-cuencas-ciegas-de-la-ciudad-no-habra-ninguna-inversion/ | https://www.gob.pe/institucion/munipiura/noticias/894381-instalan-geomembranas-geotextiles-sistema-de-lineas-de-impulsion-y-sares-en-las-siete-cuencas-de-piura",
+    "aproximado": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -80.65062,
+     -5.172092
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nombre": "Los Algarrobos (IV etapa)",
+    "distrito": "Piura",
+    "confianza": "low-medium",
+    "ubicacion": "neighbourhood_centroid",
+    "fuente": "https://eltiempo.pe/local/piura-en-72-cuencas-ciegas-de-la-ciudad-no-habra-ninguna-inversion/",
+    "aproximado": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -80.650628,
+     -5.169709
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nombre": "Asilo de Ancianos",
+    "distrito": "Piura",
+    "confianza": "low-medium",
+    "ubicacion": "landmark_approx",
+    "fuente": "https://www.defensoria.gob.pe/wp-content/uploads/2023/03/NP-196-2023-Atenci%C3%B3n-urgente-a-cuencas-ciegas-de-Piura.pdf | https://eltiempo.pe/local/piura-en-72-cuencas-ciegas-de-la-ciudad-no-habra-ninguna-inversion/ | https://www.gob.pe/institucion/munipiura/noticias/894381-instalan-geomembranas-geotextiles-sistema-de-lineas-de-impulsion-y-sares-en-las-siete-cuencas-de-piura | https://eltiempo.pe/local/piura-cierran-av-grau-por-trabajos-en-cuenca-ciega-del-asilo-de-ancianos/",
+    "aproximado": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -80.63199,
+     -5.19548
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nombre": "31 de Enero (A.H.)",
+    "distrito": "Veintiseis de Octubre",
+    "confianza": "low-medium",
+    "ubicacion": "neighbourhood_centroid",
+    "fuente": "https://eltiempo.pe/local/piura-en-72-cuencas-ciegas-de-la-ciudad-no-habra-ninguna-inversion/ | https://www.gob.pe/institucion/munipiura/noticias/894381-instalan-geomembranas-geotextiles-sistema-de-lineas-de-impulsion-y-sares-en-las-siete-cuencas-de-piura | https://repositorio.ucv.edu.pe/handle/20.500.12692/139219",
+    "aproximado": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -80.647936,
+     -5.20096
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nombre": "Irazola (Av. Irazola, frente a EsSalud)",
+    "distrito": "Castilla",
+    "confianza": "low-medium",
+    "ubicacion": "street_midpoint",
+    "fuente": "https://eltiempo.pe/local/piura-en-72-cuencas-ciegas-de-la-ciudad-no-habra-ninguna-inversion/ | https://intranet.mesadeconcertacion.org.pe/storage/documentos/2025-01-17/reporte-de-veeduria-cuencas-ciegas-mdc-final-16-febrero.pdf",
+    "aproximado": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -80.62119,
+     -5.175843
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nombre": "Laguna Azul (A.H.)",
+    "distrito": "Piura / Veintiseis de Octubre",
+    "confianza": "low-medium",
+    "ubicacion": "neighbourhood_centroid",
+    "fuente": "https://www.cutivalu.pe/en-piura-castilla-y-veintiseis-de-octubre-hay-113-cuencas-ciegas-que-se-activan-cada-vez-que-llueve/",
+    "aproximado": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -80.640541,
+     -5.205107
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nombre": "Los Titanes (APV)",
+    "distrito": "Piura / Veintiseis de Octubre",
+    "confianza": "low-medium",
+    "ubicacion": "neighbourhood_centroid",
+    "fuente": "https://www.cutivalu.pe/en-piura-castilla-y-veintiseis-de-octubre-hay-113-cuencas-ciegas-que-se-activan-cada-vez-que-llueve/",
+    "aproximado": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -80.634269,
+     -5.200654
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nombre": "Escriva de Balaguer (A.H.)",
+    "distrito": "Piura / Veintiseis de Octubre",
+    "confianza": "low-medium",
+    "ubicacion": "neighbourhood_centroid",
+    "fuente": "https://www.cutivalu.pe/en-piura-castilla-y-veintiseis-de-octubre-hay-113-cuencas-ciegas-que-se-activan-cada-vez-que-llueve/",
+    "aproximado": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -80.644251,
+     -5.204238
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nombre": "Manuel Scorza (A.H.)",
+    "distrito": "Piura / Veintiseis de Octubre",
+    "confianza": "low-medium",
+    "ubicacion": "neighbourhood_centroid",
+    "fuente": "https://www.cutivalu.pe/en-piura-castilla-y-veintiseis-de-octubre-hay-113-cuencas-ciegas-que-se-activan-cada-vez-que-llueve/",
+    "aproximado": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -80.642182,
+     -5.203801
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nombre": "Susana Higuchi (A.H.)",
+    "distrito": "Piura / Veintiseis de Octubre",
+    "confianza": "low-medium",
+    "ubicacion": "street_midpoint",
+    "fuente": "https://www.cutivalu.pe/en-piura-castilla-y-veintiseis-de-octubre-hay-113-cuencas-ciegas-que-se-activan-cada-vez-que-llueve/ | https://www.gob.pe/institucion/munipiura/noticias/1442452-municipalidad-de-piura-refuerza-plan-de-prevencion-ante-escenario-extremo-del-fen",
+    "aproximado": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -80.646383,
+     -5.205172
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nombre": "Quinta Ana Maria (Urb.)",
+    "distrito": "Piura",
+    "confianza": "low-medium",
+    "ubicacion": "neighbourhood_centroid",
+    "fuente": "https://www.cutivalu.pe/en-piura-castilla-y-veintiseis-de-octubre-hay-113-cuencas-ciegas-que-se-activan-cada-vez-que-llueve/",
+    "aproximado": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -80.62483,
+     -5.174812
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nombre": "Los Sauces (Urb.)",
+    "distrito": "Piura",
+    "confianza": "low-medium",
+    "ubicacion": "neighbourhood_centroid",
+    "fuente": "https://www.gob.pe/institucion/munipiura/noticias/1442452-municipalidad-de-piura-refuerza-plan-de-prevencion-ante-escenario-extremo-del-fen",
+    "aproximado": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -80.647237,
+     -5.168137
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nombre": "Urbanizacion Piura",
+    "distrito": "Piura",
+    "confianza": "low-medium",
+    "ubicacion": "neighbourhood_centroid",
+    "fuente": "https://www.gob.pe/institucion/munipiura/noticias/1442452-municipalidad-de-piura-refuerza-plan-de-prevencion-ante-escenario-extremo-del-fen",
+    "aproximado": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -80.650681,
+     -5.191776
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nombre": "UPAO / Av. Los Zanganos",
+    "distrito": "Piura",
+    "confianza": "medium",
+    "ubicacion": "landmark",
+    "fuente": "https://www.gob.pe/institucion/munipiura/noticias/1442452-municipalidad-de-piura-refuerza-plan-de-prevencion-ante-escenario-extremo-del-fen",
+    "aproximado": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -80.629191,
+     -5.168214
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nombre": "Los Polvorines",
+    "distrito": "Veintiseis de Octubre",
+    "confianza": "low",
+    "ubicacion": "neighbourhood_centroid",
+    "fuente": "https://www.scribd.com/document/723016601/Diagnostico-Pdm-Piura-170221",
+    "aproximado": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -80.650303,
+     -5.205093
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+# secrets
+.env
+.env*.local
+.brigade
+
+# runtime data written by the server
+data/runtime/
+
+# large terrain mosaic (19.6 MB): download it, see BRIEF.md section 3
+assets/dem/*.tif
+
+# dependencies and builds
+node_modules/
+dist/
+.next/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# local state of the Kiro hooks
+.kiro/hooks/.state/

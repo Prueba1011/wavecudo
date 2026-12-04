@@ -1,0 +1,181 @@
+{
+ "nota": "Datos reales de 2023 para comparar con el modelo. Semana epidemiologica (SE): la SE 1 de 2023 va del domingo 1 al sabado 7 de enero.",
+ "dengue": {
+  "ambito": "el distrito de Piura (y en todo el departamento)",
+  "serie": "distrito de Piura, casos por semana de inicio de sintomas, por distrito probable de infeccion",
+  "semanas": [
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26
+  ],
+  "casos": [
+   28,
+   38,
+   32,
+   56,
+   56,
+   87,
+   151,
+   191,
+   220,
+   309,
+   301,
+   247,
+   524,
+   705,
+   1423,
+   1324,
+   901,
+   801,
+   356,
+   74,
+   null
+  ],
+  "casos_departamento": [
+   357,
+   384,
+   418,
+   522,
+   508,
+   838,
+   1272,
+   1381,
+   1427,
+   2078,
+   2175,
+   2260,
+   3678,
+   4898,
+   7917,
+   6929,
+   6971,
+   5639,
+   4978,
+   3961,
+   2848
+  ],
+  "casos_castilla": [
+   39,
+   59,
+   66,
+   80,
+   56,
+   105,
+   213,
+   175,
+   137,
+   233,
+   280,
+   331,
+   641,
+   622,
+   1396,
+   984,
+   864,
+   588,
+   291,
+   62,
+   null
+  ],
+  "casos_26_de_octubre": [
+   12,
+   14,
+   15,
+   26,
+   19,
+   53,
+   82,
+   82,
+   80,
+   145,
+   114,
+   120,
+   264,
+   316,
+   588,
+   552,
+   387,
+   321,
+   187,
+   15,
+   null
+  ],
+  "pico_se": 20,
+  "pico_fechas": "14 al 20 de mayo de 2023",
+  "pico_fechas_en": "May 14 to 20, 2023",
+  "pico_valores": {
+   "departamento": 7917,
+   "distrito_piura": 1423,
+   "castilla": 1396,
+   "veintiseis_de_octubre": 588
+  },
+  "fuentes": [
+   "DIRESA Piura, Sala situacional de dengue SE 20-2023 (corte 24-may-2023): https://cdn.www.gob.pe/uploads/document/file/4611867/Sala%20situacional%20de%20Dengue%20SE%20020-2023.pdf (SE 6-19 por distrito)",
+   "DIRESA Piura, Sala situacional de dengue SE 25-2023 (corte 26-jun-2023): https://cdn.www.gob.pe/uploads/document/file/4767239/Sala%20situacional%20de%20Dengue%20SE%20025-2023.pdf (SE 20-25 por distrito; SE 24-25 aun incompletas)",
+   "DIRESA Piura, Sala situacional de dengue SE 35-2023 (corte 7-sep-2023): https://cdn.www.gob.pe/uploads/document/file/5106074/Sala%20situacional%20de%20Dengue%20SE%20035-2023.pdf (serie departamental; el valor de la SE 17 no tiene etiqueta en el grafico y se estimo con el total anual: ~2260)"
+  ],
+  "fuente_corta": "Fuente: salas situacionales de dengue de la DIRESA Piura (SE 20, 25 y 35 de 2023). Línea amarilla: distrito de Piura hasta la SE 23 (las SE 24–25 estaban incompletas al corte).",
+  "fuente_corta_en": "Source: DIRESA Piura dengue situation reports (EW 20, 25 and 35 of 2023). Yellow line: Piura district up to EW 23 (EW 24–25 were incomplete at the cutoff).",
+  "otros": "Emergencia sanitaria por dengue: DS 002-2023-SA (23-feb-2023). Alerta epidemiologica nacional: 21-abr-2023 (CDC MMWR 73(4)). Piura: 67 697 casos y 130 muertes hasta la SE 30 (CDC MMWR).",
+  "completas_hasta": 23
+ },
+ "inundacion": {
+  "resumen": "Mapa de CONIDA (WorldView-3, 26-mar) y UNOSAT, comparados a ojo: coinciden con el modelo en el oeste de Piura (Ignacio Merino, El Chilcal), y la mancha de UNOSAT al sur del centro cae sobre un charco simulado. No coinciden en Castilla, al este del río, que CONIDA marca como lo más inundado y queda casi fuera del recorte. El modelo deja el agua hasta junio porque no simula el bombeo con motobombas. El radar (Sentinel-1, Copernicus GFM) casi no ve agua en la ciudad en ninguna pasada.",
+  "resumen_en": "CONIDA map (WorldView-3, Mar 26) and UNOSAT, compared by eye: they match the model in western Piura (Ignacio Merino, El Chilcal), and the UNOSAT patch south of downtown falls on a simulated puddle. They do not match in Castilla, east of the river, which CONIDA marks as the most flooded and is almost outside the map area. The model keeps the water until June because it does not simulate pumping with motor pumps. The radar (Sentinel-1, Copernicus GFM) barely sees water in the city on any pass.",
+  "fuentes": [
+   "Carta Internacional Espacio y Grandes Desastres, activacion 811 (Ciclon Yaku): mapa de CONIDA 'Identificacion de areas afectadas por inundacion en el distrito de Piura', WorldView-3 del 26-mar-2023, publicado el 5-abr-2023: https://disasterscharter.org/activations/flood-large-in-peru-activation-811- (imagen con licencia restringida: no se copia al proyecto)",
+   "UNOSAT, extension de agua Sentinel-2 del 22-mar-2023 (EQ20230321PER) y del 1-abr-2023 (FL20230321PER), HDX. Poligonos en datos/inundacion-unosat-2023.geojson",
+   "Andina 04-abr-2023 (cuencas ciegas en Ignacio Merino, El Chilcal, Miraflores, Castilla y 26 de Octubre): https://andina.pe/agencia/noticia-piura-emergencia-alcalde-alerta-danos-lluvias-intensas-se-pueden-quintuplicar-935231.aspx",
+   "Andina (bombeo en El Chilcal, Ignacio Merino, AA.HH. 31 de Enero): https://andina.pe/agencia/noticia-vivienda-retira-cerca-un-millon-litros-aguas-pluviales-y-servidas-piura-935637.aspx",
+   "Canal N (Av. Las Azucenas, Urb. Ignacio Merino): https://canaln.pe/peru/lluvias-inundan-calles-y-viviendas-piura-vecinos-ignacio-merino-piden-ayuda-y-motobombas-n495747",
+   "Correo y Andina 04-abr-2023: 93,3 mm el 3 de abril en la estacion Miraflores, la peor lluvia desde 1998"
+  ],
+  "fuente_corta": "Fuentes: mapa CONIDA de la Carta Internacional (act. 811, WorldView-3 26-mar), UNOSAT (Sentinel-2 22-mar y 1-abr) y reportes de Andina y Canal N.",
+  "fuente_corta_en": "Sources: CONIDA map from the International Charter (activation 811, WorldView-3 Mar 26), UNOSAT (Sentinel-2 Mar 22 and Apr 1) and reports from Andina and Canal N.",
+  "lugares": [
+   {
+    "nombre": "Av. Las Azucenas (Urb. Ignacio Merino)",
+    "lat": -5.177,
+    "lon": -80.641
+   },
+   {
+    "nombre": "El Chilcal",
+    "lat": -5.189,
+    "lon": -80.646
+   },
+   {
+    "nombre": "Ignacio Merino (26 de Octubre)",
+    "lat": -5.197,
+    "lon": -80.648
+   },
+   {
+    "nombre": "AA.HH. 31 de Enero",
+    "lat": -5.201,
+    "lon": -80.648
+   },
+   {
+    "nombre": "Los Polvorines",
+    "lat": -5.205,
+    "lon": -80.65
+   }
+  ]
+ }
+}

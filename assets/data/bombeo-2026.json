@@ -1,0 +1,22 @@
+{
+  "nota": "Bombas que sacan agua de las cuencas ciegas dentro de la zona (noviembre-diciembre 2026). Caudal en litros por segundo. 'supuesto' = valor elegido por nosotros porque la fuente no lo da. Fuera de la lista quedan unas 20 motobombas de Vivienda sin ubicacion publicada.",
+  "fuentes": {
+    "vivienda_27nov": "https://www.gob.pe/institucion/vivienda/noticias/1482139-ministerio-de-vivienda-continua-despliegue-de-equipos-para-evacuar-zonas-inundadas-tras-lluvia-sin-precedentes-de-ayer-en-piura",
+    "vivienda_29nov": "https://www.gob.pe/institucion/vivienda/noticias/1482333-ministerio-de-vivienda-refuerza-atencion-y-evacuacion-de-agua-de-zonas-inundadas-de-piura",
+    "mindef_1dic": "https://www.gob.pe/institucion/mindef/noticias/1483496-ejercito-culmino-drenaje-de-la-avenida-vice-y-dio-paso-a-limpieza-y-desinfeccion-de-esta-via",
+    "midagri_27nov": "https://www.gob.pe/institucion/midagri/noticias/1481925-gobierno-refuerza-acciones-de-rescate-y-evacuacion-de-aguas-ante-intensas-lluvias-en-piura",
+    "sedapal_chilcal": "https://walac.pe/piura-ministerio-de-vivienda-retoma-operacion-del-sare-de-el-chilcal-y-control-de-motobombas/ (tecnicos de Sedapal midieron ~60 L/s en las bombas del SARE El Chilcal, con capacidad nominal de 250 L/s)",
+    "azucenas": "https://diariocorreo.pe/edicion/piura/piura-instalan-sistema-de-bombeo-en-las-azucenas-para-evacuar-aguas-de-lluvia-y-mitigar-inundaciones-noticia/ (dos motobombas, 200 L/s en total)",
+    "donadas": "https://diarioelnoticiero.com/ministerio-de-vivienda-refuerza-capacidad-de-respuesta-con-15-motobombas-donadas-por-el-sector-privado/ (hasta 30 L/s cada una)"
+  },
+  "bombas": [
+    { "id": "sare-ignacio-merino", "nombre": "SARE Ignacio Merino (cruce Vice y Cáceres)", "tipo": "SARE", "lat": -5.18217, "lon": -80.64014, "q_ls": 60, "q_origen": "supuesto: igual a lo medido por Sedapal en el SARE El Chilcal", "desde": "2026-01-01", "fuente": "midagri_27nov" },
+    { "id": "sare-el-chilcal", "nombre": "SARE El Chilcal (cámara de bombeo pluvial)", "tipo": "SARE", "lat": -5.18952, "lon": -80.648, "q_ls": 60, "q_origen": "medido por Sedapal (~60 L/s; nominal 250)", "desde": "2026-01-01", "fuente": "sedapal_chilcal" },
+    { "id": "sare-av-vice", "nombre": "SARE avenida Vice (4 bombas)", "tipo": "SARE", "lat": -5.18729, "lon": -80.64163, "q_ls": 60, "q_origen": "supuesto: igual a lo medido en El Chilcal (las bombas quedaron cubiertas de agua)", "desde": "2026-01-01", "fuente": "mindef_1dic" },
+    { "id": "azucenas", "nombre": "Sistema de bombeo Las Azucenas (2 motobombas)", "tipo": "motobomba", "lat": -5.17693, "lon": -80.64085, "q_ls": 200, "q_origen": "fuente: 200 L/s entre las dos", "desde": "2026-11-01", "desde_origen": "supuesto: instalado antes de la tormenta", "fuente": "azucenas" },
+    { "id": "trasvasador-ignacio-merino", "nombre": "Trasvasador y motobomba de 8 pulgadas en Ignacio Merino", "tipo": "trasvasador", "lat": -5.17957, "lon": -80.64169, "q_ls": 400, "q_origen": "supuesto: trasvasador 300 L/s (sin dato publicado) + motobomba de 8 pulgadas 100 L/s (mitad del par de Las Azucenas)", "desde": "2026-11-27", "fuente": "vivienda_27nov" },
+    { "id": "el-chilcal-emergencia", "nombre": "3 motobombas y 1 trasvasador en El Chilcal", "tipo": "trasvasador", "lat": -5.18928, "lon": -80.64578, "q_ls": 600, "q_origen": "supuesto: 3 x 100 L/s + trasvasador 300 L/s", "desde": "2026-11-28", "fuente": "vivienda_29nov" },
+    { "id": "hospital-cayetano", "nombre": "Motobomba de 6 pulgadas frente al Hospital Cayetano Heredia", "tipo": "motobomba", "lat": -5.18673, "lon": -80.6226, "q_ls": 60, "q_origen": "supuesto: 6 pulgadas, ~60 % de una de 8", "desde": "2026-11-27", "fuente": "vivienda_27nov" },
+    { "id": "ejercito-av-vice", "nombre": "Ejército: trasvasador y 2 motobombas en avenida Vice", "tipo": "trasvasador", "lat": -5.18729, "lon": -80.64163, "q_ls": 500, "q_origen": "supuesto: trasvasador 300 L/s + 2 x 100 L/s", "desde": "2026-11-29", "desde_origen": "supuesto: el Ejército terminó el 1-dic a las 3 a. m. tras trabajos ininterrumpidos", "fuente": "mindef_1dic" }
+  ]
+}
