@@ -1,7 +1,7 @@
 // Runs the water over a whole weather series: day list, hourly rain, losses, pumps and report corrections.
 // The same set-up serves the model-alone run, the corrected run and the 2023 replay.
 import { cellArea, cellOf, findRiver, smoothTerrain } from "./terrain";
-import { Corrector, prepareReports } from "./corrections";
+import { Corrector, planCorrections, prepareReports, type DayCorrection } from "./corrections";
 import {
   INFILTRATION_M_PER_DAY,
   SUBSTEPS_PER_DAY,
@@ -63,24 +63,74 @@ function shareFor(terrain: TerrainGrid, pump: Pump, count: number): number {
   return ((pump.flowLps / 1000) * (86_400 / SUBSTEPS_PER_DAY)) / cellArea(terrain) / count;
 }
 
-export function runSeason(input: SeasonInput): SeasonResult {
+/** Everything a water engine needs to run a season, worked out once. The CPU engine and the WebGPU engine both read it. */
+export interface SeasonPlan {
+  dates: string[];
+  columns: number;
+  rows: number;
+  smooth: Float32Array;
+  river: Uint8Array;
+  /** Rain per substep, meters, for each hour of the record (days x 24). */
+  rainPerSubstep: Float64Array;
+  /** Infiltration plus evaporation per substep, meters, for each day. */
+  lossPerSubstep: Float64Array;
+  /** Pump shares (meters per substep per cell, row-major) for each day, or null when no pump runs that day. Days with the same pumps share one array. */
+  pumpShares: (Float32Array | null)[];
+  /** Persistence minimums and reports to apply at the end of each day. */
+  corrections: (DayCorrection | null)[];
+}
+
+export function planSeason(input: SeasonInput): SeasonPlan {
   const { terrain, weather } = input;
   const smooth = input.smooth ?? smoothTerrain(terrain);
   const river = input.river ?? findRiver(terrain);
-  const engine = new WaterEngine(smooth, terrain.columns, terrain.rows, river);
   const dates = weather.dates;
   const days = dates.length;
-  const cells = engine.cells;
-
+  const cells = terrain.columns * terrain.rows;
   const pumps = pumpCells(terrain, river, input.pumps);
+  const rainPerSubstep = new Float64Array(days * 24);
+  const lossPerSubstep = new Float64Array(days);
+  const pumpShares: (Float32Array | null)[] = [];
+  let lastKey = "";
+  let shares: Float32Array | null = null;
+  for (let d = 0; d < days; d++) {
+    const active = pumps.filter((p) => isActive(p.pump, dates[d]));
+    const key = active.map((p) => p.pump.id).join(",");
+    if (key !== lastKey) {
+      if (active.length === 0) {
+        shares = null;
+      } else {
+        shares = new Float32Array(cells);
+        for (const { pump, cells: list } of active) {
+          const share = shareFor(terrain, pump, list.length);
+          for (const q of list) shares[q] += share;
+        }
+      }
+      lastKey = key;
+    }
+    pumpShares.push(shares);
+    lossPerSubstep[d] = (INFILTRATION_M_PER_DAY + weather.et0Mm[d] / 1000) / SUBSTEPS_PER_DAY;
+    for (let h = 0; h < 24; h++) {
+      const hourMm = weather.hourlyMm ? weather.hourlyMm[d * 24 + h] : weather.rainMm[d] / 24;
+      rainPerSubstep[d * 24 + h] = hourMm / 1000 / SUBSTEPS_PER_HOUR;
+    }
+  }
   const prepared = prepareReports(input.reports, terrain, dates);
-  const corrector = prepared.length > 0 ? new Corrector(engine, prepared, days) : null;
+  const corrections = planCorrections(prepared, terrain.columns, terrain.rows, river, days);
+  return { dates, columns: terrain.columns, rows: terrain.rows, smooth, river, rainPerSubstep, lossPerSubstep, pumpShares, corrections };
+}
 
+export function runSeason(input: SeasonInput): SeasonResult {
+  const plan = planSeason(input);
+  const { dates } = plan;
+  const days = dates.length;
+  const engine = new WaterEngine(plan.smooth, plan.columns, plan.rows, plan.river);
+  const corrector = new Corrector(engine, plan.corrections);
   const result: SeasonResult = {
     dates,
-    columns: terrain.columns,
-    rows: terrain.rows,
-    river,
+    columns: plan.columns,
+    rows: plan.rows,
+    river: plan.river,
     endDepth: [],
     maxDepth: [],
     outflow: [],
@@ -89,42 +139,27 @@ export function runSeason(input: SeasonInput): SeasonResult {
     worstBalanceError: 0,
     modelSaid: new Map(),
   };
-
-  let lastKey = "";
+  let lastShares: Float32Array | null | undefined;
   for (let d = 0; d < days; d++) {
-    const date = dates[d];
-    const active = pumps.filter((p) => isActive(p.pump, date));
-    const key = active.map((p) => p.pump.id).join(",");
-    if (key !== lastKey) {
-      if (active.length === 0) {
-        engine.setPumpShares(null);
-      } else {
-        const shares = new Float32Array(cells);
-        for (const { pump, cells: list } of active) {
-          const share = shareFor(terrain, pump, list.length);
-          for (const q of list) shares[q] += share;
-        }
-        engine.setPumpShares(shares);
-      }
-      lastKey = key;
+    const shares = plan.pumpShares[d];
+    if (shares !== lastShares) {
+      engine.setPumpShares(shares);
+      lastShares = shares;
     }
-
     engine.beginDay();
-    const lossDepth = (INFILTRATION_M_PER_DAY + weather.et0Mm[d] / 1000) / SUBSTEPS_PER_DAY;
+    const lossDepth = plan.lossPerSubstep[d];
     for (let h = 0; h < 24; h++) {
-      const hourMm = weather.hourlyMm ? weather.hourlyMm[d * 24 + h] : weather.rainMm[d] / 24;
-      const rainPerSubstep = hourMm / 1000 / SUBSTEPS_PER_HOUR;
+      const rainPerSubstep = plan.rainPerSubstep[d * 24 + h];
       for (let s = 0; s < SUBSTEPS_PER_HOUR; s++) engine.step(rainPerSubstep, lossDepth);
     }
-    corrector?.applyDay(d);
-
+    corrector.applyDay(d);
     const snap = engine.snapshot();
     const totals = engine.totals();
     const error = WaterEngine.balanceError(totals);
     if (!Number.isFinite(error) || error > BALANCE_LIMIT) {
-      throw new Error(`El balance de agua falló el ${date}: error de ${(error * 100).toFixed(4)} % (el límite es 0,1 %).`);
+      throw new Error(`El balance de agua falló el ${dates[d]}: error de ${(error * 100).toFixed(4)} % (el límite es 0,1 %).`);
     }
-    if (engine.minDepth() < 0) throw new Error(`Hay una profundidad negativa el ${date}.`);
+    if (engine.minDepth() < 0) throw new Error(`Hay una profundidad negativa el ${dates[d]}.`);
     result.endDepth.push(snap.end);
     result.maxDepth.push(snap.max);
     result.outflow.push(snap.outflow);
@@ -133,6 +168,6 @@ export function runSeason(input: SeasonInput): SeasonResult {
     if (error > result.worstBalanceError) result.worstBalanceError = error;
     input.onDay?.(d, days);
   }
-  if (corrector) result.modelSaid = corrector.modelSaid;
+  result.modelSaid = corrector.modelSaid;
   return result;
 }
