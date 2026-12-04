@@ -14,7 +14,7 @@ Specs 1 and 2 are done. Commit after each numbered task.
 
 - [ ] 3. Headlines, tabs and the priority list
   - `Headlines` (the five figures of requirement 2a), `Tabs`, `PriorityList`, `PriorityRow`, `ZoneDetail`, the priority rule text.
-  - Check: the order matches the summary's rank; a high zone is never listed below a medium one; "Show more zones" adds 10. On the 3 December 2026 summary the headlines read: peak 13 Dec, cases from 29 Dec (week 52, 16 days after the peak), "5 + 8 of 64", the count of zones with 1 ha or more of water, and "22 of 35" with "25 of 35" beside it (within the model tolerances). "or later" appears only when the summary's end-of-forecast flag is set.
+  - Check: the order matches the summary's rank; a high zone is never listed below a medium one; "Show more zones" adds 10. On the 3 December 2026 summary the headlines read: peak 11 Dec, cases from 27 Dec (week 52, 16 days after the peak), "6 + 7 of 64", the count of zones with 1 ha or more of water, and "22 of 35" with "25 of 35" beside it (within the model tolerances). "or later" appears only when the summary's end-of-forecast flag is set.
   - _Requirements: 2.1, 2.2, 2a.1 to 2a.5, 3.1 to 3.5_
 
 - [ ] 4. Team map

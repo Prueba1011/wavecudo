@@ -68,16 +68,16 @@ Done means: `npm run calc` writes the daily summary for the main block `b0_0` an
 
 1. THE SYSTEM SHALL compute the eight temperature traits (a, EFD, pEA, MDR, lf, b, c, PDR) with the Brière and quadratic forms and the constants of BRIEF.md section 4, giving 0 outside (T0, Tm).
 2. THE SYSTEM SHALL compute relative R0 from equation 1 with μ = 1/lf, b, c and pEA clamped to [0, 1], R0 = 0 when lf ≤ 0 or PDR ≤ 0, normalized by its maximum over 10–40 °C in steps of 0.01 °C (the maximum falls at 29.0 °C, and at 26 °C it is 0.73).
-3. WHEN a day is processed THE SYSTEM SHALL first update existing cohorts (advance by MDR(T), multiply weight by pEA(T)^MDR(T), emerge along a smoothstep between 85 % and 115 % of development, remove at 115 %), then add a new cohort with weight EFD(T) / max EFD when the end-of-day depth is 2 cm or more. IF the depth is below 2 cm, or the cell is river, THEN all its cohorts die and the day adds none.
+3. WHEN a day is processed THE SYSTEM SHALL, in this order: (1) IF the end-of-day depth is below 2 cm, or the cell is river, kill all the cell's cohorts before anything emerges that day, and stop for that cell; (2) otherwise update each existing cohort (progress advances MDR(T), remaining weight is multiplied by pEA(T)^MDR(T), the cumulative emerged fraction follows a smoothstep between 85 % and 115 % of development, and the cohort releases its remaining weight × the day's increase of that fraction / (1 − the fraction before the day), and is removed at 115 %); (3) add a new cohort with weight EFD(T) / max EFD (maximum over 10–40 °C in steps of 0.01 °C).
 4. THE SYSTEM SHALL compute transmission risk per cell and day as emerging adults × relative R0(T), the 7-day risk as the sum over the last 7 days, and normalize it by the 95th percentile of its positive values on the days from today − 48 to the last forecast day, sampling every 7th cell (index 0, 7, 14…), at position floor(0.95 × N), or 1 when there are none. Normalized values may exceed 1.
-5. THE SYSTEM SHALL compute the case delay as 2 days + 1/PDR(T) + 5.9 days, rounded to whole days, with T the mean temperature on the day of the city's highest 7-day risk in the season, and set expected cases to start that many days after the city's mosquito peak from today on. IF the peak falls on the last 2 forecast days THEN THE SYSTEM SHALL flag it as "at the end of the forecast".
+5. THE SYSTEM SHALL compute the case delay as 2 days + 1/PDR(T) + 5.9 days, rounded to whole days, with T the mean temperature on the day of the city's highest 7-day risk in the analysis window (today − 48 days to the last forecast day; 1 March to 30 June in the 2023 replay), and set expected cases to start that many days after the city's mosquito peak from today on. IF the peak falls on the last 2 forecast days THEN THE SYSTEM SHALL flag it as "at the end of the forecast".
 
 ## Requirement 9: levels, zones and exposure
 
 1. THE SYSTEM SHALL divide the block into 64 zones of 17 × 17 cells (the last row and column 16 cells), named A1 to H8, and keep only zones with at least one land cell.
 2. THE SYSTEM SHALL compute the weekly zone value (sum of the daily risk of its cells over the simulated days of that week), normalize by the highest zone-week among the visible weeks (weeks whose first simulated day falls between today − 54 and the last forecast day), round to 0.01, and assign levels: "alto" at 0.5 or more, "medio" at 0.15 or more, "bajo" above 0.02, otherwise "ninguno".
 3. THE SYSTEM SHALL compute each zone's alert as its highest value over the current week and the next 2, and its mosquito peak as the day of its highest 7-day risk from today on.
-4. THE SYSTEM SHALL compute per zone: hectares with water by day, deepest water by day (top 2 % of non-river cells), days in a row, mosquitoes by week, exposed places from today to 14 days ahead (same name within 150 m counts once), its reports with what the model said before, its pumps, center, bounds, district (the polygon containing its center) and reference place.
+4. THE SYSTEM SHALL compute per zone: hectares with water by day, deepest water by day (the value at position floor(0.98 × N) − 1, from 0, among the day's highest depths of the zone's N non-river cells sorted from shallow to deep), days in a row (the same position among the cells' current runs), mosquitoes by week, exposed places from today to 14 days ahead (two places with the same name, ignoring case, within 150 m count once: the first in the file stays, with the larger of the two student counts and its own people count), its reports with what the model said before, its pumps, center, bounds, district (the polygon containing its center) and reference place.
 5. THE SYSTEM SHALL mark a place exposed on a day when the day's highest depth is 10 cm or more in any non-river cell of the 5 × 5 cells around it, or when the normalized 7-day risk is 0.3 or more in any of the 7 × 7 cells around it, the mosquito test applying only from the day the city's 7-day risk first reaches 10 % of its season maximum.
 6. THE SYSTEM SHALL count people per place as students when known (else 150), health centers 300 (category II or III from `detalle`: 2,000), universities 3,000, markets 1,500.
 
@@ -98,7 +98,7 @@ Done means: `npm run calc` writes the daily summary for the main block `b0_0` an
 1. WHEN the replay is asked for THE SYSTEM SHALL simulate 15 January to 30 June 2023 from dry ground with rain alone (zero reports, zero pumps), and measure in the window 1 March to 30 June.
 2. THE SYSTEM SHALL define the warning as the first day in the window on which the city's 7-day risk reaches 25 % of its peak, and use mosquitoes starting 21 days after standing water reaches half its maximum for the exposure test.
 3. THE SYSTEM SHALL count a press place as wet when its 3 × 3 cells hold water 3 or more days in a row, and count basin runs up to 30 June.
-4. THE SYSTEM SHALL store the result once and read it from storage afterwards. Expected: warning in week 11 (18 March 2023), model peak in week 19, real peak in week 20, so 9 weeks of warning and a peak 1 week early, AUC 0.56 ± 0.05, press places wet 3 of 5.
+4. THE SYSTEM SHALL store the result once and read it from storage afterwards. Expected: warning in week 11 (18 March 2023), model peak in week 19, real peak in week 20, so 9 weeks of warning and a peak 1 week early, AUC 0.565 ± 0.01, press places wet 3 of 5.
 5. WHEN `npm run calc -- --2023` runs THE SYSTEM SHALL redo the replay.
 
 ## Requirement 13: map layers
@@ -110,7 +110,7 @@ Done means: `npm run calc` writes the daily summary for the main block `b0_0` an
 ## Requirement 14: the daily summary
 
 1. THE SYSTEM SHALL write one JSON summary per block with the content listed in BRIEF.md section 5, English field names, and Spanish and English texts where the brief says so.
-2. THE SYSTEM SHALL keep the summary under 300 KB (about 217 KB expected).
+2. THE SYSTEM SHALL keep the summary under 300 KB (about 223 KB expected).
 3. THE SYSTEM SHALL write the summary atomically, so a reader sees the old or the new file, never half of one.
 4. WHEN a calculation fails THE SYSTEM SHALL keep the previous summary.
 5. THE SYSTEM SHALL record in the summary who ran the calculation, the seconds it took, the reports used and the worst balance error.

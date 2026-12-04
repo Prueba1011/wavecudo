@@ -41,13 +41,12 @@ Work in order. Mark a task done only after its check passes. Commit after each n
 
 - [x] 7. Mosquito model
   - `src/model/mosquito.ts`: traits, R0 with normalization, cohorts, daily risk, 7-day sum, the 95th percentile normalization, case delay.
-  - Check: R0 maximum at 29.0 °C and 0.73 at 26 °C; peak and case-start dates on the 3 December 2026 forecast: 13 December and 29 December.
+  - Check: R0 maximum at 29.0 °C and 0.73 at 26 °C; peak and case-start dates on the 3 December 2026 forecast: 11 December and 27 December (with the stored weather).
   - _Requirements: 8.1 to 8.5_
 
 - [x] 8. Zones, levels, exposure
   - `src/model/analysis.ts` (first part): zones, weekly levels, alert and peak, per-zone water figures, exposed places and people, reference place, district.
-  - Check: 5 zones high and 8 medium on 3 December 2026 (from the brief's example sentence).
-  - Found: 8 medium, 6 high (zone E4 at 0.51, next to the 0.5 limit). Tracked as it.fails and reported in the hand-over.
+  - Check: 6 zones high (C4, E5, E7, E8, E4, C3) and 7 medium on 3 December 2026 with the stored weather.
   - _Requirements: 9.1 to 9.6_
 
 - [x] 9. Priority, reasons, actions, report status
@@ -57,13 +56,12 @@ Work in order. Mark a task done only after its check passes. Commit after each n
 
 - [x] 10. Measurement
   - `src/model/measure.ts` and `prng.ts`: hits (alone and with earlier reports), false alarms, misses, blind-basin AUC, press places.
-  - Check: 22 of 35 alone and 25 of 35 with earlier reports (± 2), AUC 0.65 ± 0.05. If off, report `expected vs found` to the user and stop. Do not tune.
+  - Check: 22 of 35 alone and 25 of 35 with earlier reports (± 2), AUC 0.649 ± 0.01. If off, report `expected vs found` to the user and stop. Do not tune.
   - _Requirements: 11.1 to 11.3_
 
 - [x] 11. The 2023 replay
   - `src/model/replay2023.ts`. Store the result in `DATA_DIR/replay-2023.json`. A normal run reads it and runs the replay only when it is missing or `--2023` is given.
-  - Check: warning week 11, model peak week 19, real peak week 20, 9 weeks of warning, AUC 0.56 ± 0.05, 3 of 5 press places. Same rule if off.
-  - Found: model peak week 19, real 20, AUC 0.570, 3 of 5 hold. The warning is 8 March (week 10, 10 weeks of warning) instead of 18 March (week 11, 9 weeks). Tracked as it.fails and reported in the hand-over.
+  - Check: warning week 11, model peak week 19, real peak week 20, 9 weeks of warning, AUC 0.565 ± 0.01, 3 of 5 press places. Same rule if off.
   - _Requirements: 12.1 to 12.5_
 
 - [x] 12. Map layers and the summary

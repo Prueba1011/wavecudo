@@ -48,7 +48,7 @@ weather (live) ─┘                                  │
 
 **Model-alone run.** Same engine with `reports = []` and the same pumps. The run with earlier reports reads each day's corrections before applying that day's own. Both are cheap compared with the main run. Order of runs: model-alone first, main run second.
 
-**Mosquitoes.** Cohorts per cell are kept in compact arrays: one list per cell, entries `{progress, weight}`. Cells with depth under 2 cm hold no cohorts, so lists stay short. The traits are pure functions of T. The normalizers (R0 max, EFD max) are computed once at module load by scanning 10–40 °C at 0.01 °C.
+**Mosquitoes.** A cohort's progress and survival depend only on the temperatures after its birth day, so they are the same in every cell. The model keeps one table of emergence by birth day and day (with the cohort's remaining weight released as the brief describes) and, per cell, only the day its current wet run began. This is the brief's cohort rule computed once per birth day, not once per cell. The traits are pure functions of T. The normalizers (R0 max, EFD max) are computed once at module load by scanning 10–40 °C at 0.01 °C.
 
 **Risk normalization.** The 95th percentile uses a sorted copy of positive 7-day values of every 7th cell (cell index in row-major order) over days today − 48 to the end of the forecast. Position `floor(0.95 × N)`, clamped to `N − 1`.
 

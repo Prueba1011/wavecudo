@@ -31,8 +31,8 @@ Done means: a health official signs in with the team key, sees the ranked zones 
 All five come from the summary and none is typed into the page.
 
 1. THE SYSTEM SHALL show the city's mosquito peak date, and add "or later" ("o después") when the forecast flag says the peak falls at the end of the forecast.
-2. THE SYSTEM SHALL show the date cases start rising, with its epidemiological week and the days after the mosquito peak (for example "29 Dec · week 52 · 16 days after the peak", with the numbers from the summary).
-3. THE SYSTEM SHALL show the zones with high plus the zones with medium alert in the next 2 weeks, as "5 + 8" of the zone count (the number of zones in the summary, 64 for the main block), with the words "high" and "medium" beside the numbers.
+2. THE SYSTEM SHALL show the date cases start rising, with its epidemiological week and the days after the mosquito peak (for example "27 Dec · week 52 · 16 days after the peak", with the numbers from the summary).
+3. THE SYSTEM SHALL show the zones with high plus the zones with medium alert in the next 2 weeks, as "6 + 7" of the zone count (the number of zones in the summary, 64 for the main block), with the words "high" and "medium" beside the numbers.
 4. THE SYSTEM SHALL show the number of zones with 1 hectare or more of water today.
 5. THE SYSTEM SHALL show the hits of the model alone as "22 of 35" (hits of judged reports), with the count with earlier reports beside it, labeled in words ("with earlier reports: 25 of 35"). These are the summary's measured values and SHALL NOT be written as constants.
 

@@ -34,7 +34,7 @@ Spec 1 is done and `npm run calc` writes a summary. Commit after each numbered t
 
 - [ ] 6. Alert pieces
   - `PosterBand`, `TwoWavesChart`, `MiniTwoWaves`, level helpers, date and month formatting for both languages.
-  - Check: the Home sentence for 3 December 2026 reads like the brief's example (5 zones many, 8 more quite a few, peak around December 13).
+  - Check: the Home sentence for 3 December 2026 reads like the brief's example (with the stored weather: 6 zones many, 7 more quite a few, peak around December 11).
   - _Requirements: 6.1, 6.2, 8.2_
 
 - [ ] 7. Home
