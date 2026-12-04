@@ -4,6 +4,7 @@
   "private": true,
   "description": "Early-warning web app for dengue in Piura, Peru: water on the streets, mosquitoes, and what to do before the cases come.",
   "license": "MIT",
+  "author": "Cindel Vega",
   "type": "module",
   "engines": {
     "node": ">=22"
