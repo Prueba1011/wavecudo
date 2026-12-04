@@ -12,6 +12,7 @@ The full specification is `BRIEF.md`. The build is split into six specs in `.kir
 - Spec 3 (health team and brigade): the Health team page (five figures, ranked priorities, route builder, "did we get it right?", what the server found) and the Brigade page.
 - Spec 4 (3D map): /map3d, with the water computed in the browser on the GPU (WebGPU) or on the CPU, the mosquito chain on top, a timeline, layers and the satellite radar.
 - Spec 5 (MCP server and AI agents page): six read-only MCP tools over stdio and Streamable HTTP, and /agents, a live client of them.
+- Spec 6 (news search and city blocks): the daily news search with Firecrawl and the team's review, and other parts of the city that anyone can ask for.
 
 ## The 3D map
 - /map3d runs the water for the whole weather record in your browser: 92 past days and 16 forecast days (Now), or 15 January to 30 June 2023 (the check against the 2023 floods). It uses WebGPU when the browser has it and a Web Worker on the CPU otherwise. The side panel says which one ran and for how long.
@@ -53,6 +54,24 @@ curl -s https://your-host/api/agents -H "content-type: application/json" \
 ```
 
 At most 120 requests per address every 10 minutes. The page `/agents` is a live client of this endpoint, with a "Try" panel.
+
+## Other parts of the city
+
+The city is calculated in blocks of 135 × 135 cells of 30 m (about 4.2 × 4.1 km, 64 zones), cut from the same terrain mosaic and aligned with the main block, so they tile edge to edge. A block is named by its offset in blocks east and south of the main one: `b0_0` is downtown Piura, `b1_0` the block to its east, `b0_-1` the one to its north.
+
+- On Home, "Another part of the city" zooms the map out. A tap outside the modeled area marks that block and offers "Ask for this area" (`POST /api/areas` with `lat` and `lon`). Its terrain is cut at once, so the 3D map can show it right away, and the server names it from its center with Nominatim.
+- With `MODEL_REQUESTED_AREAS=true` the server models requested blocks after the main one and refreshes them once a day. By hand: `npm run calc -- --area b1_0`.
+- Pages take `?area=b1_0` and remember the choice. While a block has no summary, they show the main block.
+- Limits: at most 20 blocks waiting and 5 requests per address every 10 minutes. Each block is calculated on its own (water leaving a block does not enter its neighbor), and the 2023 replay covers the main block only.
+- The crop needs the mosaic `S06W081_FABDEM.tif` (19.6 MB) in `assets/dem/` or the data folder; the server downloads it into the data folder on the first start when it is missing.
+
+## News search
+
+With `FIRECRAWL_API_KEY` set, the server searches the news once per Lima day at the first check at or after 7:00, and on demand from the Health team page ("What the server found" › News). Each run makes three searches, keeps new articles that name Piura, Castilla or Veintiséis de Octubre and water, reads at most 4 of them with Firecrawl's JSON extraction, locates each place with Nominatim and adds warning marks. Nothing reaches the model until the team approves it; an approved place becomes a report of origin `noticia`.
+
+- Credits: counted after each call and kept per month in the data folder; a run stops at `FIRECRAWL_MONTHLY_CAP` (default 900). One run spends up to about 26 credits.
+- Without a key the search stays off and the team page says so.
+- The tests use local stubs of Firecrawl and Nominatim (`FIRECRAWL_API_URL`, `NOMINATIM_URL`), so they spend no credits.
 
 ## Requirements
 

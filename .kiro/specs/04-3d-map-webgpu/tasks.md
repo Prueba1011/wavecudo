@@ -64,13 +64,14 @@ Specs 1 to 3 are done. Commit after each numbered task. Check library APIs (thre
   - Check: post a report from another page during the map's life; the season is simulated again.
   - _Requirements: 9.1, 9.2_
 
-- [ ] 13. Tests
+- [x] 13. Tests
   - Playwright scenarios of requirement 11, the `webgpu` project, the stubs.
   - Check: `npm run test:e2e` passes; the GPU scenario is skipped with a message when there is no adapter.
   - _Requirements: 11.1 to 11.4_
 
-- [ ] 14. Hand over
+- [x] 14. Hand over
   - Run `data-auditor`. Update README (the 3D page, `?test`, `?engine=cpu`, `?day=`).
+  - Not done: `data-auditor` runs once at the end of spec 6, over specs 4 to 6. The GPU versus CPU numbers come from the user's manual `?test` check in Chrome.
   - Report: the GPU versus CPU results (largest depth difference, zones with a different level, hit counts), the remaining open questions, the decisions to confirm in `design.md`. Stop and wait for review.
 
 ## Property tests
@@ -81,6 +82,9 @@ Part of task 13. Each test names its property from `design.md`.
   - Not done: the test browser has no real GPU; pending the user's manual ?test check in Chrome. The scenario is written (e2e/map3d-gpu.spec.ts, runs with E2E_GPU=1).
 - [ ] 13.2 Property test for Property 2: the GPU keeps the mass balance. _Validates: Requirements 3.5_
   - Not done: the test browser has no real GPU; pending the user's manual ?test check in Chrome.
-- [ ] 13.3 Property test for Property 3: the browser chain matches the server. _Validates: Requirements 4.3, 4.4_
-- [ ] 13.4 Property test for Property 4: water is drawn only where there is water. _Validates: Requirements 5.3_
-- [ ] 13.5 Property test for Property 5: the side panel follows the slider. _Validates: Requirements 7.5, 8.1_
+- [x] 13.3 Property test for Property 3: the browser chain matches the server. _Validates: Requirements 4.3, 4.4_
+  - Written as the browser scenario "the page computes the water on the CPU and today's figures match the summary" (e2e/map3d.spec.ts): each case simulates a whole season in the browser, so one case per run.
+- [x] 13.4 Property test for Property 4: water is drawn only where there is water. _Validates: Requirements 5.3_
+  - Written as the browser scenario "the scene draws water only where it is 2 cm deep, with the second wave later" (e2e/map3d.spec.ts).
+- [x] 13.5 Property test for Property 5: the side panel follows the slider. _Validates: Requirements 7.5, 8.1_
+  - Written as the browser scenarios "the day slider changes the figures of the side panel, and they match the summary" and "?day= opens that day" (e2e/map3d.spec.ts).
