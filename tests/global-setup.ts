@@ -1,6 +1,6 @@
-// Runs one full calculation (with the 2023 replay) before the tests and shares its data folder with them.
+// Makes (or reuses) the one calculation of 3 December 2026 and shares its data folder with the tests.
 import type { TestProject } from "vitest/node";
-import { makeDataDir, removeDir, runCalc } from "./helpers/calc";
+import { ensureBaseline } from "./helpers/baseline";
 
 declare module "vitest" {
   export interface ProvidedContext {
@@ -8,13 +8,6 @@ declare module "vitest" {
   }
 }
 
-export default async function setup(project: TestProject): Promise<() => void> {
-  const dir = makeDataDir("wavecudo-baseline-");
-  const result = await runCalc(dir);
-  if (result.code !== 0) {
-    removeDir(dir);
-    throw new Error(`The baseline calculation failed (exit ${result.code}):\n${result.stderr}\n${result.stdout}`);
-  }
-  project.provide("baselineDir", dir);
-  return () => removeDir(dir);
+export default async function setup(project: TestProject): Promise<void> {
+  project.provide("baselineDir", await ensureBaseline());
 }
