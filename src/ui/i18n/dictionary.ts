@@ -660,6 +660,25 @@ const es = {
   "agents.data.places": "lugares con mucha gente (GeoJSON)",
   "agents.data.dengue": "dengue por distrito, Minsa (GeoJSON)",
   "agents.data.license": "Relieve FABDEM con licencia CC BY-NC-SA 4.0 (uso no comercial). Mapa © colaboradores de OpenStreetMap.",
+  // ---- city blocks
+  "area.choose": "Área:",
+  "home.area.zones": "{n} zonas de unos 520 m",
+  "area.another": "Otra parte de la ciudad",
+  "area.another.help": "Aleje el mapa y toque la parte de la ciudad que quiere ver. Si todavía no está modelada, puede pedirla.",
+  "area.outside.mosaic": "Ese punto queda fuera del relieve disponible. Elija un lugar de Piura, Castilla o Veintiséis de Octubre.",
+  "area.status.modeled": "modelada · tóquela",
+  "area.status.requested": "pedida",
+  "area.status.failed": "falló",
+  "area.status.candidate": "esta área",
+  "area.ask": "Pedir esta área",
+  "area.ask.text": "Esta parte de la ciudad ({id}) todavía no está modelada. Puede pedirla: el relieve se recorta al momento y el servidor la calcula después.",
+  "area.ask.failed": "No se pudo pedir el área. Intente de nuevo.",
+  "area.requested.text": "Área pedida. Ya se puede ver en el Mapa 3D; el servidor la modelará y aparecerá aquí cuando esté lista.",
+  "area.failed.text": "El cálculo de esta área falló. El equipo puede volver a intentarlo.",
+  "area.open": "Ver esta área",
+  "area.see3d": "Verla en 3D",
+  "map3d.another": "+ ver otra parte",
+  "map3d.notModeled": "El servidor todavía no modela este bloque: el agua se calcula en este navegador.",
 } as const;
 
 export type Key = keyof typeof es;
@@ -1318,6 +1337,25 @@ const en: Record<Key, string> = {
   "agents.data.places": "places with many people (GeoJSON)",
   "agents.data.dengue": "dengue by district, Minsa (GeoJSON)",
   "agents.data.license": "FABDEM terrain under a CC BY-NC-SA 4.0 license (non-commercial use). Map © OpenStreetMap contributors.",
+  // ---- city blocks
+  "area.choose": "Area:",
+  "home.area.zones": "{n} zones of about 520 m",
+  "area.another": "Another part of the city",
+  "area.another.help": "Zoom the map out and tap the part of the city you want to see. If it is not modeled yet, you can ask for it.",
+  "area.outside.mosaic": "That point is outside the available terrain. Choose a place in Piura, Castilla or Veintiséis de Octubre.",
+  "area.status.modeled": "modeled · tap it",
+  "area.status.requested": "requested",
+  "area.status.failed": "failed",
+  "area.status.candidate": "this area",
+  "area.ask": "Ask for this area",
+  "area.ask.text": "This part of the city ({id}) is not modeled yet. You can ask for it: its terrain is cut at once and the server models it afterwards.",
+  "area.ask.failed": "The area could not be requested. Try again.",
+  "area.requested.text": "Area requested. It can already be seen on the 3D map; the server will model it and it will appear here when it is ready.",
+  "area.failed.text": "The calculation of this area failed. The team can try again.",
+  "area.open": "See this area",
+  "area.see3d": "See it in 3D",
+  "map3d.another": "+ see another part",
+  "map3d.notModeled": "The server does not model this block yet: the water is computed in this browser.",
 };
 
 export const dictionary = { es, en } as const;

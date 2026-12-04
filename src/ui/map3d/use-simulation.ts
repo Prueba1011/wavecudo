@@ -29,12 +29,14 @@ export interface Simulation {
 }
 
 interface Options {
+  /** The block to show: the main one, or any block whose terrain is ready. */
+  area: string;
   choice: EngineChoice;
   test: boolean;
   mode: Mode;
 }
 
-export function useSimulation({ choice, test, mode }: Options): Simulation {
+export function useSimulation({ area, choice, test, mode }: Options): Simulation {
   const [state, setState] = useState<SimState>({ phase: "loading-inputs", slow: false });
   const [inputs, setInputs] = useState<MapInputs | null>(null);
   const [now, setNow] = useState<NowAnalysis | null>(null);
@@ -56,7 +58,7 @@ export function useSimulation({ choice, test, mode }: Options): Simulation {
     (async () => {
       try {
         setState({ phase: "loading-inputs", slow: false });
-        const loaded = await loadMapInputs("b0_0");
+        const loaded = await loadMapInputs(area);
         if (cancelled) return;
         setInputs(loaded);
         reportsKey.current = reportsSignature(loaded.reports);

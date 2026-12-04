@@ -184,3 +184,35 @@ export function escapeHtml(text: string): string {
 export function pinIcon(L: Leaflet, className: string, label = ""): LeafletNS.DivIcon {
   return L.divIcon({ className: "", html: `<div class="pin ${className}">${label}</div>`, iconSize: [16, 16], iconAnchor: [8, 8] });
 }
+export interface OutlinedBlock {
+  id: string;
+  bounds: { north: number; south: number; west: number; east: number };
+  /** Text shown inside the outline ("modeled · tap it", "requested"…). */
+  label: string;
+  /** "candidate" is the block a tap outside marked, waiting for "Ask for this area". */
+  kind: "modeled" | "requested" | "failed" | "candidate";
+}
+
+/** Other blocks of the city as dashed outlines with their status. A tap on a modeled one calls `onTap`. */
+export function addBlockOutlines(api: MapApi, blocks: OutlinedBlock[], onTap: (id: string) => void): { dispose: () => void } {
+  const { L, map } = api;
+  const layers: LeafletNS.Layer[] = [];
+  for (const b of blocks) {
+    const color = b.kind === "failed" ? "#b0306a" : b.kind === "candidate" ? "#1f5fa8" : "#1d1a16";
+    const rect = L.rectangle(
+      [
+        [b.bounds.south, b.bounds.west],
+        [b.bounds.north, b.bounds.east],
+      ],
+      { color, weight: 2, dashArray: "6 6", fill: b.kind === "candidate", fillOpacity: 0.08, interactive: b.kind === "modeled" },
+    ).addTo(map);
+    if (b.kind === "modeled") rect.on("click", () => onTap(b.id));
+    const label = L.marker([(b.bounds.north + b.bounds.south) / 2, (b.bounds.west + b.bounds.east) / 2], {
+      interactive: b.kind === "modeled",
+      icon: L.divIcon({ className: "", html: `<span class="block-label ${b.kind}">${escapeHtml(b.label)}</span>`, iconAnchor: [60, 10] }),
+    }).addTo(map);
+    if (b.kind === "modeled") label.on("click", () => onTap(b.id));
+    layers.push(rect, label);
+  }
+  return { dispose: () => layers.forEach((l) => l.remove()) };
+}

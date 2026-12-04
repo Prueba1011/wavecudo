@@ -15,6 +15,9 @@ import { DEFAULT_LAYERS, type LayerId, type LayerState } from "./types";
 import { useSimulation } from "./use-simulation";
 import { RadarPanel } from "./RadarPanel";
 import { useRadar } from "../lib/use-radar";
+import Link from "next/link";
+import { useAreas } from "../data/use-summary";
+import { chosenArea, rememberArea } from "../lib/storage";
 
 const EMPTY_BOX = { north: 0, south: 0, west: 0, east: 0, columns: 1, rows: 1, cellMeters: [1, 1] as [number, number] };
 const SceneView = dynamic(() => import("./SceneView"), { ssr: false });
@@ -25,7 +28,11 @@ export function Map3DPage({ search }: { search: Record<string, string> }) {
   const choice = engineChoiceFrom(params);
   const test = params.has("test");
   const [mode, setMode] = useState<Mode>("now");
-  const sim = useSimulation({ choice, test, mode });
+  // the block: ?area=, then the device's choice; any block whose terrain is ready can be shown before the server models it
+  const [area] = useState(() => chosenArea());
+  const { areas } = useAreas();
+  const ready = areas.filter((a) => a.terrainReady);
+  const sim = useSimulation({ area, choice, test, mode });
   const { inputs, now, replay, state } = sim;
   const [layers, setLayers] = useState<LayerState>(DEFAULT_LAYERS);
   const [dayIndex, setDayIndex] = useState<number | null>(null);
@@ -101,7 +108,7 @@ export function Map3DPage({ search }: { search: Record<string, string> }) {
   const toggle = useCallback((id: LayerId) => setLayers((l) => ({ ...l, [id]: !l[id] })), []);
   const onDay = useCallback((i: number) => setDayIndex(i), []);
 
-  const blockName = inputs?.summary?.area.name[lang] ?? t("map3d.block.default");
+  const blockName = inputs?.summary?.area.name[lang] ?? inputs?.areaName[lang] ?? t("map3d.block.default");
   const day = series && dayIndex !== null ? Math.min(dayIndex, series.dates.length - 1) : 0;
   const analysis = mode === "now" ? now : replay;
   const secondWave = day >= secondWaveFrom;
@@ -120,7 +127,29 @@ export function Map3DPage({ search }: { search: Record<string, string> }) {
           <button type="button" className={`btn${mode === "now" ? "" : " secondary"}`} aria-pressed={mode === "now"} onClick={() => setMode("now")} data-testid="mode-now">{t("map3d.mode.now")}</button>
           <button type="button" className={`btn${mode === "2023" ? "" : " secondary"}`} aria-pressed={mode === "2023"} onClick={() => setMode("2023")} data-testid="mode-2023">{t("map3d.mode.2023")}</button>
         </div>
-        <p className="small mono" data-testid="block-name">{t("map3d.block", { name: blockName })}</p>
+        {ready.length >= 2 ? (
+          <label className="small mono" data-testid="block-name">
+            {t("map3d.block", { name: "" })}
+            <select
+              value={area}
+              onChange={(e) => {
+                rememberArea(e.target.value);
+                window.location.assign(`/map3d?area=${encodeURIComponent(e.target.value)}`);
+              }}
+              data-testid="block-select"
+            >
+              {ready.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name[lang]}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : (
+          <p className="small mono" data-testid="block-name">{t("map3d.block", { name: blockName })}</p>
+        )}
+        <Link className="small mono" href="/?another=1" data-testid="see-another">{t("map3d.another")}</Link>
+        {inputs && !inputs.summary ? <p className="small mono" data-testid="not-modeled">{t("map3d.notModeled")}</p> : null}
         <p className="small mono" data-testid="engine-label">{sim.engine ? (sim.engine.engine.kind === "gpu" ? t("map3d.engine.gpu") : t("map3d.engine.cpu")) : ""}</p>
       </div>
 

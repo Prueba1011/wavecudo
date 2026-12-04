@@ -30,6 +30,8 @@ export interface FloodPolygons {
 
 export interface MapInputs {
   blockId: string;
+  /** The block's name from the registry, used while the server has no summary of it. */
+  areaName: { es: string; en: string };
   terrain: TerrainGrid;
   weatherNow: Weather;
   weather2023: Weather;
@@ -46,10 +48,20 @@ export interface MapInputs {
 
 const file = <T>(name: string) => fetchJson<T>(`/data/files/${name}`);
 
-/** The block's terrain. Block b0_0 is the main block (relieve-fabdem.json); other blocks arrive with spec 6. */
+/** The block's terrain: the main block's file, or the terrain the server cropped for another block (/data/terrain/<id>). */
 export async function loadTerrain(blockId: string): Promise<TerrainGrid> {
-  if (blockId !== "b0_0") throw new Error(`Bloque desconocido: ${blockId}`);
-  return mapTerrain(await file<RawTerrain>("relieve-fabdem.json"), "FABDEM V1-2 (relieve-fabdem.json)");
+  if (blockId === "b0_0") return mapTerrain(await file<RawTerrain>("relieve-fabdem.json"), "FABDEM V1-2 (relieve-fabdem.json)");
+  return mapTerrain(await fetchJson<RawTerrain>(`/data/terrain/${blockId}`), `FABDEM V1-2 (terrain-${blockId}.json)`);
+}
+
+async function loadAreaName(blockId: string): Promise<{ es: string; en: string }> {
+  if (blockId === "b0_0") return { es: "Centro de Piura", en: "Downtown Piura" };
+  try {
+    const body = await fetchJson<{ areas: { id: string; name: { es: string; en: string } }[] }>("/api/areas", { retries: 1 });
+    return body.areas.find((a) => a.id === blockId)?.name ?? { es: `Bloque ${blockId}`, en: `Block ${blockId}` };
+  } catch {
+    return { es: `Bloque ${blockId}`, en: `Block ${blockId}` };
+  }
 }
 
 /** The weather of the last calculation: the saved live response, or the stored backup when there is none (the server decides). */
@@ -71,7 +83,7 @@ export async function loadSummaryOrNull(blockId: string): Promise<Summary | null
 }
 
 export async function loadMapInputs(blockId = "b0_0"): Promise<MapInputs> {
-  const [terrain, weatherNow, weather2023, pumps, places, basins, districts, validationNow, validation2023, unosat, reports, summary] = await Promise.all([
+  const [terrain, weatherNow, weather2023, pumps, places, basins, districts, validationNow, validation2023, unosat, reports, summary, areaName] = await Promise.all([
     loadTerrain(blockId),
     loadWeatherNow(),
     file<RawWeatherFile>("clima-piura-2023.json").then(mapWeather2023),
@@ -84,6 +96,7 @@ export async function loadMapInputs(blockId = "b0_0"): Promise<MapInputs> {
     file<FloodPolygons>("inundacion-unosat-2023.geojson"),
     loadReports(),
     loadSummaryOrNull(blockId),
+    loadAreaName(blockId),
   ]);
-  return { blockId, terrain, weatherNow, weather2023, pumps, places, basins, districts, validationNow, validation2023, unosat, reports, summary };
+  return { blockId, areaName, terrain, weatherNow, weather2023, pumps, places, basins, districts, validationNow, validation2023, unosat, reports, summary };
 }

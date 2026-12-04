@@ -41,7 +41,7 @@ export interface NowAnalysis extends BlockComputation {
 export function analyzeNow(inputs: MapInputs, water: NowWater): NowAnalysis {
   const computation = computeBlock({
     areaId: inputs.blockId,
-    areaName: inputs.summary?.area.name ?? { es: "Centro de Piura", en: "Downtown Piura" },
+    areaName: inputs.summary?.area.name ?? inputs.areaName,
     isMainBlock: inputs.blockId === "b0_0",
     terrain: inputs.terrain,
     weather: inputs.weatherNow,

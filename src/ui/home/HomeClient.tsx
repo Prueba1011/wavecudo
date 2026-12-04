@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import type { Summary } from "@/model/types";
-import { useSummary } from "../data/use-summary";
+import { useAreas, useSummary } from "../data/use-summary";
 import { useT } from "../i18n/provider";
 import type { Key } from "../i18n/dictionary";
 import { dateWithYear, longDate, shortDate, weekRange } from "../lib/format";
@@ -13,6 +13,7 @@ import { Footer } from "../shell/Footer";
 import { StatusLine } from "../shell/StatusLine";
 import { SummaryGate } from "../shell/SummaryGate";
 import { AddressSearch } from "./AddressSearch";
+import { AreaLine, BlockRequestCard, candidateAt, openArea, useOutlines, type Candidate } from "./AreaControls";
 import { MapLegend } from "./MapLegend";
 import { PosterBand } from "./PosterBand";
 import { TwoWavesChart } from "./TwoWavesChart";
@@ -70,11 +71,39 @@ function Home({ summary }: { summary: Summary }) {
   const [stepIndex, setStepIndex] = useState(summary.weeks.length);
   const [selected, setSelected] = useState<string | null>(null);
   const [focus, setFocus] = useState<{ id: string; tick: number } | null>(null);
-  const [outside, setOutside] = useState(false);
+  const [outside, setOutside] = useState<"none" | "mosaic" | "help">("none");
+  const { areas, reload: reloadAreas } = useAreas();
+  const [candidate, setCandidate] = useState<Candidate | null>(null);
+  const [zoomOut, setZoomOut] = useState(0);
+  const outlines = useOutlines(summary, areas, candidate);
+
+  const another = useCallback(() => {
+    setZoomOut((n) => n + 1);
+    setOutside("help");
+  }, []);
+
+  // "+ see another part" on the 3D page leads here with ?another=1
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has("another")) another();
+  }, [another]);
+
+  const tapOutside = useCallback(
+    (lat: number, lon: number) => {
+      const found = candidateAt(lat, lon, areas);
+      if (found.id === null) {
+        setCandidate(null);
+        setOutside("mosaic");
+        return;
+      }
+      setOutside("none");
+      setCandidate(found as Candidate);
+    },
+    [areas],
+  );
 
   const choose = useCallback((id: string) => {
     setSelected(id);
-    setOutside(false);
+    setOutside("none");
     setFocus((f) => ({ id, tick: (f?.tick ?? 0) + 1 }));
   }, []);
 
@@ -129,9 +158,10 @@ function Home({ summary }: { summary: Summary }) {
 
       <h2 className="section-title">{t("home.find")}</h2>
       <AddressSearch summary={summary} onPick={choose} />
-      <p className="small muted" data-testid="area-line">
-        {t("home.area", { name: summary.area.name[lang], n: summary.grid.zoneCount })}
-      </p>
+      <AreaLine summary={summary} areas={areas} />
+      <button type="button" className="btn secondary" onClick={another} data-testid="another-part">
+        {t("area.another")}
+      </button>
       <WeekPlayer summary={summary} index={stepIndex} onChange={setStepIndex} />
       <figure className="figure">
         <div className="map-frame">
@@ -143,19 +173,34 @@ function Home({ summary }: { summary: Summary }) {
             onSelect={(id) => {
               // a tap on the map selects the zone where it is; only a search or the GPS moves the map
               setSelected(id);
-              setOutside(false);
+              setOutside("none");
+              setCandidate(null);
             }}
-            onOutside={() => setOutside(true)}
+            onOutside={tapOutside}
+            outlines={outlines}
+            onBlockTap={openArea}
+            zoomOut={zoomOut}
           />
         </div>
         <figcaption data-testid="figure-caption">
           {week ? t("fig.week", { n: summary.grid.zoneCount, w: week.week }) : t("fig.alert", { n: summary.grid.zoneCount })}
         </figcaption>
         <MapLegend />
-        {outside ? (
+        {outside !== "none" ? (
           <p className="notice" role="status" data-testid="outside-note">
-            {t("map.outside")}
+            {t(outside === "help" ? "area.another.help" : "area.outside.mosaic")}
           </p>
+        ) : null}
+        {candidate ? (
+          <BlockRequestCard
+            candidate={candidate}
+            areas={areas}
+            onRequested={(c) => {
+              setCandidate(c);
+              reloadAreas();
+            }}
+            onClose={() => setCandidate(null)}
+          />
         ) : null}
         {zone ? <ZoneCard summary={summary} zone={zone} onClose={() => setSelected(null)} /> : null}
       </figure>

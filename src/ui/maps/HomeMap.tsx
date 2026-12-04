@@ -5,7 +5,7 @@ import type * as LeafletNS from "leaflet";
 import type { Summary } from "@/model/types";
 import { useT } from "../i18n/provider";
 import { layerImage } from "../lib/cell-image";
-import { addCellImage, addZones, blockBounds, createMap, zoneBounds, type ZonesLayer } from "./leaflet-map";
+import { addBlockOutlines, addCellImage, addZones, blockBounds, createMap, zoneBounds, type OutlinedBlock, type ZonesLayer } from "./leaflet-map";
 import { useLeafletMap } from "./use-leaflet-map";
 
 export type Step = number | "alert";
@@ -17,6 +17,9 @@ export function HomeMap({
   focus,
   onSelect,
   onOutside,
+  outlines = [],
+  onBlockTap,
+  zoomOut = 0,
 }: {
   summary: Summary;
   step: Step;
@@ -24,7 +27,12 @@ export function HomeMap({
   /** Asks the map to move to a zone; a new `tick` moves it again. */
   focus: { id: string; tick: number } | null;
   onSelect: (id: string) => void;
-  onOutside: () => void;
+  onOutside: (lat: number, lon: number) => void;
+  /** Other blocks of the city, drawn dashed with their status. */
+  outlines?: OutlinedBlock[];
+  onBlockTap?: (id: string) => void;
+  /** A new value zooms the map out to show the city around the block. */
+  zoomOut?: number;
 }) {
   const { t } = useT();
   const labels = useRef({ modeled: t("map.modeled"), back: t("map.back") });
@@ -44,7 +52,7 @@ export function HomeMap({
       hideLabelsBelowZoom: true,
     });
     made.map.on("click", (e: LeafletNS.LeafletMouseEvent) => {
-      if (!bounds.contains(e.latlng)) onOutsideRef.current();
+      if (!bounds.contains(e.latlng)) onOutsideRef.current(e.latlng.lat, e.latlng.lng);
     });
     return made;
   });
@@ -78,6 +86,19 @@ export function HomeMap({
     });
     return () => zonesLayer.current?.dispose();
   }, [api, summary, step, selectedId]);
+
+  const onBlockTapRef = useRef(onBlockTap);
+  onBlockTapRef.current = onBlockTap;
+  useEffect(() => {
+    if (!api || outlines.length === 0) return;
+    const layer = addBlockOutlines(api, outlines, (id) => onBlockTapRef.current?.(id));
+    return () => layer.dispose();
+  }, [api, outlines]);
+
+  useEffect(() => {
+    if (!api || zoomOut === 0) return;
+    api.map.setView(api.startingBounds.getCenter(), 12);
+  }, [api, zoomOut]);
 
   useEffect(() => {
     if (!api || !focus) return;

@@ -308,3 +308,11 @@ table.plain td { border-bottom: 1px solid var(--line); padding: .4rem; vertical-
 .agents-code { font-family: var(--font-mono); font-size: .78rem; background: var(--paper-2); border: 1px solid var(--line); padding: .5rem; overflow: auto; white-space: pre-wrap; word-break: break-word; max-height: 50vh; margin: .25rem 0 .75rem; }
 .agents-links { margin: 0 0 .5rem; padding-left: 1.1rem; }
 .agents-links a { font-family: var(--font-mono); font-size: .85rem; word-break: break-all; }
+
+/* ---- city blocks */
+.block-label { display: inline-block; width: 120px; text-align: center; font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: .04em; background: var(--panel); border: 1px dashed var(--ink); padding: 2px 4px; }
+.block-label.modeled { cursor: pointer; border-style: solid; }
+.block-label.failed { color: var(--fuchsia); border-color: var(--fuchsia); }
+.block-label.candidate { color: var(--blue); border-color: var(--blue); }
+.area-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin: .25rem 0 .5rem; }
+.area-controls select { font: inherit; border: 1.5px solid var(--ink); background: var(--paper); padding: .3rem .5rem; }
