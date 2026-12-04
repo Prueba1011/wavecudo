@@ -3,7 +3,7 @@
     "hooks": [
         {
             "name": "Expected numbers",
-            "description": "After model code in src/model/ is saved: run one calculation with the stored weather and compare the balance, the 2023 warning, the hits and the AUC with BRIEF.md section 4. Its output is a report. Disabled until the calculation exists.",
+            "description": "After model code in src/model/ is saved: run one calculation with the stored weather and compare the balance, the 2023 warning, the hits and the AUC with BRIEF.md section 4. Its output is a report.",
             "trigger": "PostFileSave",
             "matcher": "(^|[\\\\/])src[\\\\/]model[\\\\/]",
             "action": {
