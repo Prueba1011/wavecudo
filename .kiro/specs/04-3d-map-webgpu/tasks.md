@@ -3,7 +3,7 @@
 Specs 1 to 3 are done. Commit after each numbered task. Check library APIs (three.js 0.170.0, geotiff.js 2.1.3, WebGPU) with the context7 server before using them.
 
 - [ ] 1. Extract the season setup
-  - `src/model/sim-season.ts`: day list, hourly rain, ET0 per day, pump shares, correction schedule with persistence folded in. Make spec 1's engine and corrections use it, so server and browser share one source.
+  - `src/model/sim-season.ts` already has `runSeason` (spec 1), written as one function. Split its set-up out of it: day list, hourly rain, ET0 per day, pump shares, correction schedule with persistence folded in. Make `runSeason` use the parts, so server and browser share one source.
   - Check: `npm test` and `npm run calc` give the same numbers as before the change.
   - _Requirements: 3.3, 3.6_
 

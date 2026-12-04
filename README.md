@@ -6,7 +6,7 @@ The full specification is `BRIEF.md`. The build is split into six specs in `.kir
 
 ## Status
 
-Spec 1 (model and calculation): the model and the `calc` command. There are no pages yet.
+Spec 1 (model and calculation) is built: the shared model in `src/model/`, the `calc` command and the behavior tests. There are no pages yet.
 
 ## Requirements
 
@@ -24,6 +24,12 @@ npm test          # the fast behavior tests
 `npm run calc` takes about 30 to 40 s. Its output goes to the data folder (`DATA_DIR`, default `data/runtime/`), never to `assets/`.
 
 Options: `npm run calc -- --2023` redoes the 2023 replay. `npm run calc -- --area <id>` runs another block (spec 6).
+
+## What `calc` writes
+
+In the data folder: `summary-b0_0.json` (the daily summary every page will read, about 245 KB), `replay-2023.json` (the stored 2023 replay, computed once), `weather-now.json` (the last live forecast) and `reports.jsonl` (created from the 35 news reports the first time). The summary holds the measured hits next to every forecast.
+
+Tests pin the clock and the network: `WAVECUDO_TODAY=2026-12-03` and `WAVECUDO_OFFLINE=1` use the stored weather of 3 December 2026.
 
 ## Terrain mosaic
 
