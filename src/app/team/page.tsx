@@ -1,15 +1,14 @@
-import { PageShell } from "@/ui/shell/PageShell";
-import { ComingSoon } from "@/ui/shell/ComingSoon";
 import { resolveLang } from "@/ui/i18n/server";
+import { PageShell } from "@/ui/shell/PageShell";
+import { TeamClient } from "@/ui/team/TeamClient";
 
 export const dynamic = "force-dynamic";
 
-// Replaced by a later step of the project.
-export default async function Page({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
+export default async function TeamPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
   const lang = await resolveLang((await searchParams).lang);
   return (
-    <PageShell lang={lang} role="team" narrow>
-      <ComingSoon />
+    <PageShell lang={lang} role="team">
+      <TeamClient />
     </PageShell>
   );
 }
