@@ -67,12 +67,12 @@ export function RightPanel({ summary }: { summary: Summary }) {
                 <td>{shortDate(x.date, lang)}</td>
                 <td className="mono">{x.zone ?? "–"}</td>
                 <td>{t(`rtype.${x.type}` as Key)}</td>
-                <td>{x.type === "water" ? `${x.approxDepth ? "~" : ""}${x.depthCm} cm` : "0 cm"}</td>
+                <td>{x.type === "water" && x.depthCm !== null ? `${x.approxDepth ? "~" : ""}${formatNumber(x.depthCm, lang, 1)} cm` : "0 cm"}</td>
                 <td>
-                  {x.aloneCm} cm · {t(`outcome.${x.outcomeAlone}` as Key)}
+                  {x.aloneCm === null ? "–" : formatNumber(x.aloneCm, lang, 1)} cm · {t(`outcome.${x.outcomeAlone}` as Key)}
                 </td>
                 <td>
-                  {x.modelSaidCm} cm · {t(`outcome.${x.outcomeWithReports}` as Key)}
+                  {x.modelSaidCm === null ? "–" : formatNumber(x.modelSaidCm, lang, 1)} cm · {t(`outcome.${x.outcomeWithReports}` as Key)}
                 </td>
               </tr>
             ))}

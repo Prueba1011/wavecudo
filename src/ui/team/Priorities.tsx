@@ -97,7 +97,7 @@ function ZoneDetail({ summary, zone }: { summary: Summary; zone: ZoneSummary }) 
     <section className="card" data-testid="zone-detail">
       <h3>{t("team.detail.title", { id: zone.id })}</h3>
       <p className="small muted">
-        {zone.referencePlace ?? ""} {zone.district ? `· ${zone.district}` : ""} · {t("team.detail.score", { score: zone.priority.score })}
+        {zone.referencePlace ?? ""} {zone.district ? `· ${zone.district}` : ""} · {t("team.detail.score", { score: formatNumber(zone.priority.score, lang, 2) })}
       </p>
       <p>
         {t("team.detail.water", { cm: Math.round(zone.deepestCmToday), next: Math.round(zone.deepestCmNext7), days: zone.daysInARow })}
@@ -106,7 +106,7 @@ function ZoneDetail({ summary, zone }: { summary: Summary; zone: ZoneSummary }) 
         {t("team.detail.mosq")}:{" "}
         {weeks.map((w, i) => (
           <span key={w.start} className="mono">
-            {t("bars.week", { w: w.week })}={zone.mosquitoByWeek[i]}{" "}
+            {t("bars.week", { w: w.week })}: {formatNumber(zone.mosquitoByWeek[i], lang, 2)}{" · "}
           </span>
         ))}
       </p>
@@ -118,6 +118,7 @@ function ZoneDetail({ summary, zone }: { summary: Summary; zone: ZoneSummary }) 
       </p>
       <p className="small">
         {t("team.detail.pumps")}:{" "}
+        {zone.pumps.length === 0 && t("team.detail.nonePumps")}
         {zone.pumps.length === 0
           ? t("team.detail.none")
           : zone.pumps.map((p) => `${p.name}: ${p.flowLps} L/s, ${p.assumed ? t("marker.pump.assumed") : t("marker.pump.measured")}${p.activeToday ? "" : ` (${t("team.detail.inactive")})`}`).join("; ")}
@@ -140,7 +141,8 @@ function RouteBuilder({ summary, route, access }: { summary: Summary; route: Ret
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     } catch {
-      window.prompt(link, link);
+      // the clipboard is blocked: the link is already on screen to copy by hand
+      setCopied(false);
     }
   }
 

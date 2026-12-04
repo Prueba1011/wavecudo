@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Summary } from "@/model/types";
 import { fetchJson, HttpError } from "../lib/fetch";
-import { chosenArea } from "../lib/storage";
+import { chosenArea, rememberArea } from "../lib/storage";
 
 export type SummaryState =
   | { phase: "loading"; slow: boolean }
@@ -39,6 +39,7 @@ export function useSummary(asked?: string): SummaryState & { reload: () => void 
         if (cancelled) return;
         const missing = error instanceof HttpError && error.status === 404;
         if (missing && area !== "b0_0" && !asked) {
+          rememberArea("b0_0");
           setArea("b0_0");
           return;
         }

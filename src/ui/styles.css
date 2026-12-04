@@ -208,6 +208,13 @@ p { margin: 0 0 .75rem; }
 /* ---- report flow */
 .big-buttons { display: grid; gap: .75rem; margin: 1rem 0; }
 .big-buttons.right { justify-items: end; }
+.big-buttons.left { justify-items: start; }
+.share-link { display: block; width: 100%; margin-top: .5rem; font-family: var(--font-mono); font-size: .8rem; border: 1.5px solid var(--ink); padding: .4rem; background: var(--paper); }
+@media (max-width: 640px) {
+  /* lower half of the screen, toward the thumb that holds the phone */
+  .big-buttons { margin-top: 22vh; }
+  .big-buttons .big-button { width: 86%; }
+}
 .big-button { width: 100%; max-width: 560px; text-align: left; background: var(--panel); border: 2px solid var(--ink); padding: 1rem 1.1rem; cursor: pointer; font: inherit; min-height: 72px; box-shadow: 4px 4px 0 var(--ink); }
 .big-button:active { box-shadow: 1px 1px 0 var(--ink); transform: translate(3px, 3px); }
 .big-button .t { font-family: var(--font-serif); font-weight: 600; font-size: 1.2rem; display: block; }

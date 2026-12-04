@@ -182,6 +182,7 @@ function Home({ summary }: { summary: Summary }) {
             zoomOut={zoomOut}
           />
         </div>
+        {zone ? <ZoneCard summary={summary} zone={zone} onClose={() => setSelected(null)} /> : null}
         <figcaption data-testid="figure-caption">
           {week ? t("fig.week", { n: summary.grid.zoneCount, w: week.week }) : t("fig.alert", { n: summary.grid.zoneCount })}
         </figcaption>
@@ -202,7 +203,6 @@ function Home({ summary }: { summary: Summary }) {
             onClose={() => setCandidate(null)}
           />
         ) : null}
-        {zone ? <ZoneCard summary={summary} zone={zone} onClose={() => setSelected(null)} /> : null}
       </figure>
 
       <h2 className="section-title">{t("home.todo")}</h2>

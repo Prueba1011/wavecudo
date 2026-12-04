@@ -9,7 +9,7 @@ import { readReports } from "../reports-store";
 import { mergeNew, readSeen, writeSeen, type Candidate } from "./candidates";
 import { addCredits, monthlyCap, readCredits } from "./credits";
 import { keepArticle, QUERIES } from "./extract";
-import { firecrawlReady, scrape, search, type SearchResult } from "./firecrawl";
+import { FirecrawlError, firecrawlReady, scrape, search, type SearchResult } from "./firecrawl";
 import { locate } from "./locate";
 import { marksFor } from "./marks";
 
@@ -58,7 +58,7 @@ export function startSearch(period: Period): boolean {
       at: new Date().toISOString(),
       period,
       ok: false,
-      error: (error as Error).message,
+      error: error instanceof FirecrawlError ? "El servicio de búsqueda de noticias no respondió. Intente más tarde." : (error as Error).message,
       articlesFound: 0,
       articlesRead: 0,
       newCandidates: 0,

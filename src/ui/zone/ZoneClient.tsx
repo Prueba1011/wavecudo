@@ -273,7 +273,7 @@ function ReportList({ reports }: { reports: ReportSummary[] }) {
                 {r.expiresInDays !== null && r.status === "not_verified" ? (
                   <span className="small muted">{t(r.expiresInDays === 1 ? "status.expires.one" : "status.expires.many", { n: r.expiresInDays })}</span>
                 ) : null}
-                {r.modelSaidCm !== null ? <span className="small muted">{t("rlist.model", { cm: r.modelSaidCm })}</span> : null}
+                {r.modelSaidCm !== null ? <span className="small muted">{t("rlist.model", { cm: formatNumber(r.modelSaidCm, lang, 1) })}</span> : null}
                 {r.sourceUrl && /^https?:\/\//.test(r.sourceUrl) ? (
                   <a className="small" href={r.sourceUrl} target="_blank" rel="noopener noreferrer">
                     {t("rlist.source")}
@@ -325,6 +325,7 @@ function DengueDistrict({ summary, zone }: { summary: Summary; zone: ZoneSummary
 function ShareButtons({ zone }: { zone: ZoneSummary }) {
   const { t } = useT();
   const [copied, setCopied] = useState(false);
+  const [showLink, setShowLink] = useState(false);
   async function share(): Promise<void> {
     const url = `${window.location.origin}/zone?z=${zone.id}`;
     if (navigator.share) {
@@ -340,7 +341,8 @@ function ShareButtons({ zone }: { zone: ZoneSummary }) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     } catch {
-      window.prompt(url, url);
+      // the clipboard is blocked: show the link so it can be copied by hand
+      setShowLink(true);
     }
   }
   return (
@@ -348,6 +350,9 @@ function ShareButtons({ zone }: { zone: ZoneSummary }) {
       <button type="button" className="btn secondary" onClick={() => void share()} data-testid="share">
         <i className="ti ti-share" aria-hidden="true" /> {copied ? t("common.copied") : t("zone.share")}
       </button>
+      {showLink ? (
+        <input className="share-link" readOnly value={`${window.location.origin}/zone?z=${zone.id}`} onFocus={(e) => e.currentTarget.select()} aria-label={t("zone.share")} data-testid="share-link" />
+      ) : null}
     </p>
   );
 }
