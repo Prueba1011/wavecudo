@@ -10,7 +10,7 @@ Done means: `npm run calc` writes the daily summary for the main block `b0_0` an
 
 **User story:** As the builder, I want a Next.js and TypeScript project in a local git repository, so the later steps have a base and every change is recorded.
 
-1. WHEN the project is set up THE SYSTEM SHALL have a git repository on branch `main`, with no remote, and `user.name` "Cindel Vega" and `user.email` "111783841+Prueba1011@users.noreply.github.com" in the repository's local config.
+1. WHEN the project is set up THE SYSTEM SHALL have a git repository on branch `main`.
 2. THE SYSTEM SHALL contain an MIT `LICENSE` and a `DATA-LICENSES.md` that lists FABDEM (CC BY-NC-SA 4.0, non-commercial), Open-Meteo (CC BY 4.0), OpenStreetMap (ODbL) and the other sources of BRIEF.md section 3 with the license or terms each one states.
 3. THE SYSTEM SHALL keep `.env.local`, `.brigade`, `data/runtime/`, the terrain mosaic and `.next/` out of every commit.
 4. THE SYSTEM SHALL provide `npm test` and `npm run calc`. THE SYSTEM SHALL run the scripts with `NODE_OPTIONS=--use-system-ca` on Windows and Linux.

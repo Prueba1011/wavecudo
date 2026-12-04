@@ -3,7 +3,7 @@
 Work in order. Mark a task done only after its check passes. Commit after each numbered task (one logical change, English subject).
 
 - [x] 1. Set up the repository and the project
-  - Initialize git on `main` with the local identity from `workflow.md`. Do not set a remote.
+  - Initialize git on `main`.
   - Create the Next.js (App Router) TypeScript project in this folder without overwriting `BRIEF.md`, `.gitignore`, `.env.example`, `.kiro/` or `assets/`. Strict mode. Add Vitest and fast-check. Add `cross-env` and `tsx`.
   - Add `LICENSE` (MIT) and `DATA-LICENSES.md`. Confirm `.next/` is already in `.gitignore`. Add a short `README.md` (what it is, how to run `npm run calc` and `npm test`). Later specs extend it.
   - Add `npm test` and `npm run calc` scripts (stubs that run later tasks' code), with `NODE_OPTIONS=--use-system-ca`.

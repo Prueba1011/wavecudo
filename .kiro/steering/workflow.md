@@ -39,8 +39,8 @@ Specs 5 and 6 list numbered correctness properties in their `design.md`, each wi
 
 ## Git (BRIEF.md section 16)
 
-- Local repository in this folder, branch `main`, no remote. Identity in the repository's local config: `user.name` "Cindel Vega", `user.email` "111783841+Prueba1011@users.noreply.github.com". Never set it globally.
-- One logical change per commit. English, imperative subject ("Add the report flow"), a body only when it says what changed and why. Only the subject and body, no trailers, no co-author lines. Cindel Vega is the sole author.
+- Repository in this folder, branch `main`.
+- One logical change per commit. English, imperative subject ("Add the report flow"), a body only when it says what changed and why.
 - Never stage `.env.local`, `.brigade`, `data/runtime/` or the terrain mosaic. Check `git status` before each commit.
 - MIT license for the code. Data licenses go in `DATA-LICENSES.md`.
 
