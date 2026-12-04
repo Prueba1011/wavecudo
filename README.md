@@ -1,27 +1,58 @@
 # Wavecudo
 
+![Wavecudo: see the second wave coming. The 3D map of Piura with the storm water in blue and the mosquitoes in fuchsia, and a zone alert on a phone](docs/images/cover.png)
+
 Early-warning web app for dengue in Piura, Peru. Heavy rain floods the streets (the first wave). The standing water breeds *Aedes aegypti* mosquitoes, and about a month later dengue cases rise (the second wave). Wavecudo computes the water street by street from rain and terrain, turns it into mosquitoes with a temperature-driven model, and summarizes it per zone of about 520 m. Residents read what is coming and what to do, and correct the map from their phones.
 
-Live: https://wavecudo.botsperu.com
+**Try it:** [wavecudo.botsperu.com](https://wavecudo.botsperu.com) (add `?lang=en` for English). Built in Kiro: see [Built with Kiro](#built-with-kiro).
 
-The build is split into six specs in `.kiro/specs/`, with the project rules in `.kiro/steering/`, the hooks in `.kiro/hooks/` and the review agents in `.kiro/agents/`.
+## The two waves
 
-## What is built
+![The water comes first, the mosquitoes weeks later: the storm water, the mosquito peak and the first cases on one time axis, and the chain from rain to action](docs/images/two-waves.png)
 
-- Spec 1 (model and calculation): the shared model in `src/model/`, the `calc` command and the behavior tests.
-- Spec 2 (server and resident pages): the Next.js server, the reports API, the scheduler, and the pages Home, My zone, Report and How it works.
-- Spec 3 (health team and brigade): the Health team page (five figures, ranked priorities, route builder, "did we get it right?", what the server found) and the Brigade page.
-- Spec 4 (3D map): /map3d, with the water computed in the browser on the GPU (WebGPU) or on the CPU, the mosquito chain on top, a timeline, layers and the satellite radar.
-- Spec 5 (MCP server and AI agents page): six read-only MCP tools over stdio and Streamable HTTP, and /agents, a live client of them.
-- Spec 6 (news search and city blocks): the daily news search with Firecrawl and the team's review, and other parts of the city that anyone can ask for.
+Every page reads one daily summary that the server computes on its own: on each new Lima day, every 6 hours, and 2 minutes after the last new report. The chain is the same on the server and in the browser: rain, water on the terrain, mosquitoes, zones.
+
+## A Frankenstein of nine parts
+
+![Nine parts from worlds that never meet: flood physics, mosquito biology, live weather, a WebGPU shader, satellite radar, news read by AI, phone reports, places at risk and an MCP server](docs/images/frankenstein.png)
+
+None of these parts warns a city by itself. Flood physics knows where water pools but not what lives in it. The mosquito curves know how fast eggs hatch but not where the water is. The satellite misses the water between houses, the news is late and vague, and residents see only their own street. Stitched together, they give each zone a dated warning weeks before the cases.
+
+## For residents
+
+![For residents: the city alert on a phone, the depth of the water measured against the body, and the pin on the map](docs/images/residents.png)
+
+- **Home** (`/`): the city's alert, the two waves on one chart, and a map where you find your zone by address, GPS or a tap.
+- **My zone** (`/zone?z=C4`): the zone's level, the expected mosquito peak, what to do and by when, the places with many people nearby, and the reports around it.
+- **Report** (`/report`): water in the street (photo and a body-scale depth), containers with water, or "it dried up". Reports wait in a queue without signal and correct the map at the end of their day.
+- **How it works** (`/how-it-works`): the chain, what corrects it, how often it is right, what runs by itself, the known limits and a glossary.
+
+## For the health team and the brigades
+
+![The health team page with five headline figures and the ranked zones with reasons and actions, and the brigade route on a phone](docs/images/health-team.png)
+
+- **Health team** (`/team`): five headline figures, the zones ranked with their reasons and one action each, a route builder that makes a brigade link, "Did we get it right?" and "What the server found".
+- **Brigade** (`/brigade`): the stops of a route on a phone, three questions per stop, and reports that count as confirmed.
+
+## How often it is right
+
+![Honest numbers: 22 of 35 news reports matched by the model alone, 25 of 35 with earlier reports, AUC 0.65 on 23 low points, and 9 weeks of warning on the 2023 replay](docs/images/proof.png)
+
+The app measures itself and prints the result next to every forecast: 22 of the 35 flooded places reported in the news from 26 November to 2 December 2026 with the model alone, 25 of 35 with earlier reports, an AUC of 0.65 on the 23 street low points authorities name ("a bit better than chance"), and a warning 9 weeks before the real dengue peak when it replays the 2023 floods. "How it works" also lists where it fails.
 
 ## The 3D map
+
+![The 3D map computes the whole season on the graphics card: 2.5 s on the GPU against 18.2 s on the CPU, and 0.027 mm of largest difference between them](docs/images/map-3d.png)
+
 - /map3d runs the water for the whole weather record in your browser: 92 past days and 16 forecast days (Now), or 15 January to 30 June 2023 (the check against the 2023 floods). It uses WebGPU when the browser has it and a Web Worker on the CPU otherwise. The side panel says which one ran and for how long.
 - ?engine=cpu forces the CPU engine. ?day=YYYY-MM-DD opens that day. ?test runs both engines and compares them: the largest end-of-day depth difference (the limit is 2 mm), the zones whose level differs, the hit counts of each engine and the worst daily balance error (the limit is 0.1 %).
+- Measured on 4 December 2026 with `?test` on a hardware WebGPU adapter: largest end-of-day depth difference 0.027 mm, 0 zones with another level, hits 22 and 25 of 35 on both engines, worst daily balance 0.0003 % on the GPU against 0.0002 % on the CPU, and run times of 2.5 s on the GPU against 18.2 s on the CPU.
 - The GPU browser scenario (e2e/map3d-gpu.spec.ts) runs only with E2E_GPU=1, in a browser with a real GPU. The software WebGPU of the test browser needs about 25 minutes for it.
 - The satellite radar layer reads the Copernicus Global Flood Monitoring catalog (https://stac.eodc.eu/api/v1) from the browser, with geotiff.js. The flood files are Zstandard-compressed GeoTIFFs in the EQUI7 azimuthal equidistant projection, so the page uses zstd and proj4 to read them. When the catalog or a file cannot be read, the layer says so and the rest of the page works.
 
 ## MCP server for AI assistants
+
+![AI agents ask the same questions as the team: the /agents page answering from live tool calls, and Kiro calling weekly_priorities through the wavecudo MCP server](docs/images/ai-agents.png)
 
 Wavecudo is also a read-only MCP server, so an AI assistant can ask the same questions the health team asks. It has six tools, and each one takes `area` (block id, default `b0_0`) and `idioma` (`es` by default, or `en`):
 
@@ -73,6 +104,89 @@ With `FIRECRAWL_API_KEY` set, the server searches the news once per Lima day at 
 - Credits: counted after each call and kept per month in the data folder; a run stops at `FIRECRAWL_MONTHLY_CAP` (default 900). One run spends up to about 26 credits.
 - Without a key the search stays off and the team page says so.
 - The tests use local stubs of Firecrawl and Nominatim (`FIRECRAWL_API_URL`, `NOMINATIM_URL`), so they spend no credits.
+
+## Built with Kiro
+
+![Kiro was the lab where the parts came to life: 9 steering files, 6 specs, 28 correctness properties, a bugfix spec, 8 hooks, 3 custom agents and 3 MCP servers](docs/images/built-with-kiro.png)
+
+Wavecudo was built in the Kiro IDE from one written specification, [`BRIEF.md`](BRIEF.md). Everything Kiro worked from is in [`.kiro/`](.kiro/), and all of it is switched on.
+
+### Steering: the rules of the lab
+
+[`.kiro/steering/`](.kiro/steering/) holds nine files.
+
+| File | Loads | What it settles |
+|---|---|---|
+| [`product.md`](.kiro/steering/product.md) | always | What Wavecudo is, who uses it, the two languages, and that the brief wins over any spec |
+| [`tech.md`](.kiro/steering/tech.md) | always | Next.js, TypeScript and Node 22, pinned library versions, storage, the server and the deploy |
+| [`structure.md`](.kiro/steering/structure.md) | always | Folders and names that the hooks and the agents rely on |
+| [`workflow.md`](.kiro/steering/workflow.md) | always | One spec at a time, one task at a time, bugs through a bugfix spec, properties as fast-check tests, and when to call each review agent |
+| [`guardrails.md`](.kiro/steering/guardrails.md) | always | Secrets, read-only source data, the paid news search, public files, input checks |
+| [`honest-numbers.md`](.kiro/steering/honest-numbers.md) | always | Every number needs a source, assumptions are labeled, forecasts read as forecasts, and nothing is tuned to fit |
+| [`model-rules.md`](.kiro/steering/model-rules.md) | `src/model/**`, `src/gpu/**`, `scripts/**`, `tests/model/**` | The invariants of the water scheme, the mass balance and the mosquito cohorts |
+| [`testing.md`](.kiro/steering/testing.md) | `tests/**`, `e2e/**` | Behavior tests through public interfaces, a pinned clock, no live network |
+| [`ui-design.md`](.kiro/steering/ui-design.md) | `src/app/**`, `src/ui/**` | The atlas, risograph and night looks, phone first, thumb-reach buttons |
+
+The brief is the source of truth. When it is silent or unclear, Kiro stops and asks instead of inventing a number, and any default it had to take is kept in the spec's open questions for review.
+
+### Specs: from the brief to tested code
+
+Six feature specs, built in order, each with `requirements.md` (EARS criteria), `design.md` and `tasks.md`. Each spec names the brief sections it implements, keeps its open questions, and ends with a hand-over: run the tests, commit, report what works and wait for review.
+
+| Spec | Requirements | Criteria | Properties | Tasks done |
+|---|---|---|---|---|
+| [`01-model-and-calculation`](.kiro/specs/01-model-and-calculation/) | 17 | 75 | | 14 of 14 |
+| [`02-server-and-resident-pages`](.kiro/specs/02-server-and-resident-pages/) | 12 | 78 | | 13 of 13 |
+| [`03-health-team-and-brigade`](.kiro/specs/03-health-team-and-brigade/) | 12 | 53 | | 11 of 11 |
+| [`04-3d-map-webgpu`](.kiro/specs/04-3d-map-webgpu/) | 11 | 47 | 5 | 19 of 19 |
+| [`05-mcp-and-agents-page`](.kiro/specs/05-mcp-and-agents-page/) | 7 | 46 | 10 | 18 of 18 |
+| [`06-news-search-and-city-blocks`](.kiro/specs/06-news-search-and-city-blocks/) | 13 | 65 | 13 | 24 of 24 |
+| **Total** | **72** | **364** | **28** | **99 of 99** |
+
+Tasks cite the clauses they cover (`_Requirements: 3.1 to 3.6_`), and each numbered property has its own test task whose name starts with the property number. Some examples:
+
+- the GPU engine gives the CPU result within 2 mm, with the same zone levels and the same hits;
+- every MCP forecast answer carries the summary's date and the measured hits;
+- city blocks tile the city with no gap and no overlap;
+- a news run reads each article at most once and never passes the monthly credit cap;
+- an approved news place becomes exactly one report, and undo always returns it to pending.
+
+### Bugfix spec
+
+[`bugfix-cohort-order`](.kiro/specs/bugfix-cohort-order/bugfix.md): on the day a puddle dried, its mosquitoes still emerged, so the 2023 warning came one week early. The spec keeps the current, expected and unchanged behavior side by side, names the cause (the cohort steps could be read in two orders) and the fix (the dry check comes first), and turns two tracked failures back into normal tests.
+
+### Hooks: guards and checks
+
+[`.kiro/hooks/`](.kiro/hooks/) holds eight hooks, all enabled. Their scripts are in [`.kiro/hooks/scripts/`](.kiro/hooks/scripts/).
+
+| Hook | When | What it does |
+|---|---|---|
+| Secret guard (reads) | before any tool call | Blocks reads of `.env.local` and `.brigade`, so keys and the brigade code stay out of the chat |
+| Secret guard (writes) | before writes and shell commands | Blocks a key, the team key, the brigade code or a line of `.env.local` written anywhere else |
+| Data guard | before writes and shell commands | Keeps the sourced data in `assets/` read-only |
+| Credit guard | before shell commands | Blocks live calls to the paid news search; the one live test needs a person's OK |
+| Behavior tests | a file in `src/` is saved | Runs `npm test`, skips when nothing changed, and hands a third failure in a row to a person |
+| Expected numbers | a file in `src/model/` is saved | An agent runs one calculation and reports each expected number of the brief as expected versus found |
+| Two languages | a page or UI file is saved | An agent lists interface text that exists in only one language |
+| Browser scenarios | the agent ends a turn | Runs the Playwright scenarios at phone and desktop sizes when the code changed |
+
+### Custom agents
+
+| Agent | Tools | Job |
+|---|---|---|
+| [`data-auditor`](.kiro/agents/data-auditor.md) | read only, no secrets | Checks that every number has a source, assumptions are labeled and the certainty matches the measurement |
+| [`health-official`](.kiro/agents/health-official.md) | Playwright browser only | Plans a fumigation route at a desktop and reports whether the reasons made sense |
+| [`phone-visitor`](.kiro/agents/phone-visitor.md) | Playwright browser only | Uses the app as a resident on a 375 × 812 screen and reports where it got stuck |
+
+None of them can write files or run shell commands.
+
+### MCP servers
+
+[`.kiro/settings/mcp.json`](.kiro/settings/mcp.json) connects three servers: `playwright` for the browser agents, `context7` to check library APIs before using them, and `wavecudo`, the app's own MCP server, so Kiro can call `weekly_priorities` or `model_accuracy` and get the same answers the health team reads.
+
+### Tests
+
+162 behavior tests with Vitest (the `calc` command, the HTTP routes and the MCP tools, property tests with fast-check included) and about 115 browser scenarios with Playwright at phone and desktop sizes. Every live service is stubbed, the clock is pinned, and the expected numbers of the brief are asserted with the brief's own tolerances.
 
 ## Requirements
 
