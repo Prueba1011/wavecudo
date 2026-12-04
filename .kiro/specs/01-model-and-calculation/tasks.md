@@ -76,7 +76,7 @@ Work in order. Mark a task done only after its check passes. Commit after each n
   - Check: `npm test` passes with the expected numbers inside the tolerances.
   - _Requirements: 17.1 to 17.3_
 
-- [ ] 14. Hand over
+- [x] 14. Hand over
   - Update `README.md` and `.env.example`. Check `git status` is clean of secrets and runtime data.
   - Tell the user the hooks `behavior-tests` and `expected-numbers` can be enabled now.
   - Report to the user: the expected-versus-found table, the summary size, the run time, the three open questions and the defaults used. Stop and wait for review.
